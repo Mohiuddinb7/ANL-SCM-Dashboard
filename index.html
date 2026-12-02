@@ -1379,11 +1379,12 @@ function renderCharts(){
       if(el.x-el.base>=w+18){ ctx.textAlign='right'; ctx.fillStyle=lum(ds.backgroundColor[i])>0.6?'#13304a':'#fff'; ctx.fillText(txt,el.x-9,el.y); }
       else { ctx.textAlign='left'; ctx.fillStyle=ink; ctx.fillText(txt,el.x+8,el.y); }
     }); ctx.restore();}};
-  const xMaxS=Math.max(0,...byCust.map(x=>x.s))*(narrow?1.9:1.45)||undefined;
+  mctx.font='600 '+(narrow?11:12.5)+'px '+fam;      /* room on the right for the value labels, so they are never cut */
+  const padS=Math.ceil(Math.max(0,...byCust.map(c=>mctx.measureText('BDT '+fmt(c.s)+' · '+pc1(c.s,totS)).width)))+14;
   mk('c4',{type:'bar',plugins:[mkPill('custPill'),custLbl],data:{labels:byCust.map(x=>x.k),datasets:[{label:'Sales value',data:byCust.map(x=>x.s),backgroundColor:dots}]},
-    options:{...base,indexAxis:'y',plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' '+money(c.raw)+' ('+pc1(c.raw,totS)+' of total sales)'}}},
+    options:{...base,indexAxis:'y',layout:{padding:{right:padS}},plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' '+money(c.raw)+' ('+pc1(c.raw,totS)+' of total sales)'}}},
       scales:{y:{title:axT('Customer'),ticks:{display:false},afterFit(sc){ sc.width=pillW+36; }},
-              x:{max:xMaxS,title:axT('Sales Value (BDT)'),ticks:{maxTicksLimit:6,callback:v=>v>=1e7?(v/1e7)+' Cr':v>=1e5?(v/1e5)+' L':v}}}}});
+              x:{title:axT('Sales Value (BDT)'),ticks:{maxTicksLimit:6,callback:v=>v>=1e7?fmt(v/1e7,Number.isInteger(v/1e7)?0:1)+' Cr':v>=1e5?fmt(v/1e5,Number.isInteger(v/1e5)?0:1)+' L':v}}}}});
   /* right: supply weight (MT) per customer, split by product */
   const prods=[...new Set(byCust.flatMap(c=>c.rows.map(d=>d.item)))].map(p=>({p,w:sum(byCust.flatMap(c=>c.rows.filter(d=>d.item===p)),'sw')/1000})).sort((a,b)=>b.w-a.w).map(x=>x.p);
   const mtOf=(c,p)=>sum(c.rows.filter(d=>d.item===p),'sw')/1000;
@@ -1396,13 +1397,13 @@ function renderCharts(){
     ctx.font='600 '+(narrow?11:12.5)+'px '+fam; ctx.textAlign='left'; ctx.fillStyle=ink;
     byCust.forEach((c,i)=>{ const el=ch.getDatasetMeta(0).data[i]; if(!el||!c.w) return; ctx.fillText(fmt(c.w,2)+' MT · '+pc1(c.w,totW),xs.getPixelForValue(c.w)+8,el.y); });
     ctx.restore();}};
-  const xMaxW=Math.max(0,...byCust.map(x=>x.w))*(narrow?2.1:1.6)||undefined;
+  const padW=Math.ceil(Math.max(0,...byCust.map(c=>mctx.measureText(fmt(c.w,2)+' MT · '+pc1(c.w,totW)).width)))+14;
   mk('c5',{type:'bar',plugins:[mkPill('custPill2'),wLbl],data:{labels:byCust.map(x=>x.k),datasets:prods.map((p,i)=>({label:p,data:byCust.map(c=>+mtOf(c,p).toFixed(2)),backgroundColor:colorFor(p,i),stack:'w'}))},
-    options:{...base,indexAxis:'y',plugins:{legend:{display:true,position:'bottom',labels:{usePointStyle:true,boxWidth:9,boxHeight:9,color:ink,font:{size:narrow?10.5:12,weight:'600'}}},
+    options:{...base,indexAxis:'y',layout:{padding:{right:padW}},plugins:{legend:{display:true,position:'bottom',labels:{usePointStyle:true,boxWidth:9,boxHeight:9,color:ink,font:{size:narrow?10.5:12,weight:'600'}}},
         tooltip:{callbacks:{label:c=>{ const cu=byCust[c.dataIndex]; return ' '+c.dataset.label+': '+fmt(c.raw,2)+' MT ('+pc1(c.raw,cu.w)+' of this customer)'; },
           footer:items=>{ const cu=byCust[items[0].dataIndex]; return 'Customer total: '+fmt(cu.w,2)+' MT ('+pc1(cu.w,totW)+' of total supply)'; }}}},
       scales:{y:{stacked:true,title:axT('Customer'),ticks:{display:false},afterFit(sc){ sc.width=pillW+36; }},
-              x:{stacked:true,max:xMaxW,title:axT('Supply Weight (MT)'),ticks:{maxTicksLimit:6,callback:v=>fmt(v,0)}}}}});
+              x:{stacked:true,title:axT('Supply Weight (MT)'),ticks:{maxTicksLimit:6,callback:v=>fmt(v,0)}}}}});
 }
 function tableHtml(cols,rows,foot){
   if(!rows.length) return `<tbody><tr><td class="empty" colspan="${cols.length}">No deliveries match these filters. Try Reset filters.</td></tr></tbody>`;
