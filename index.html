@@ -1992,10 +1992,21 @@ const isNumS=v=>/^[\d,.()\s-]+$/.test(v)&&/\d/.test(v);
 const puSum=()=>{ const R=PUR&&PUR.mi!=null?puFilt():null; if(!R) return null; const q=sum(R,'qty'), a=sum(R,'amt'), kg=PUR.qHdr==='kg'; return {n:R.length,q:kg?q/1000:q,a}; };
 const puPeriod=()=>$('period').textContent.replace('Report Period','').trim();
 const puFiltTxt=()=>{ const f=[]; if(PUR&&PUR.mi!=null){ if($('puProd').value) f.push('Product: '+$('puProd').value); if($('puSup').value) f.push('Supplier: '+$('puSup').value); if($('puQ').value.trim()) f.push('Search: '+$('puQ').value.trim()); } return f.join(' | '); };
+/* Report (PDF / CSV): the SL No starts again at 1 for the selected rows, and a Total line closes the list */
+const puRep=c=>{
+  const sl=c.head.findIndex(h=>/^\s*sl\b|^s\.?\s*no\b|serial/i.test(String(h)));
+  const rows=c.rows.map((r,i)=>{ const x=r.slice(); if(sl>=0) x[sl]=String(i+1); return x; });
+  const sumC=c.head.map(h=>/qty|quantity|amount|value|weight/i.test(String(h))&&!/rate|price/i.test(String(h)));
+  const num=v=>{ const n=parseFloat(String(v==null?'':v).replace(/[,\s]/g,'').replace(/^\((.*)\)$/,'-$1')); return isNaN(n)?0:n; };
+  const total=c.head.map((h,i)=>sumC[i]?fmt(rows.reduce((a,r)=>a+num(r[i]),0),2):'');
+  const lab=c.head.findIndex((h,i)=>i!==sl); if(lab>=0) total[lab]='Total';
+  return {head:c.head,rows,total};
+};
 $('puCsv').onclick=()=>{
   const c=PURM&&PURM.cur; if(!c||!c.rows.length){ alert('No data to download.'); return; }
+  const R=puRep(c);
   const q=v=>/[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;
-  const lines=[c.head,...c.rows].map(r=>r.map(x=>q(isNumS(x)?x.replace(/,/g,''):x)).join(','));
+  const lines=[R.head,...R.rows,R.total].map(r=>r.map(x=>q(isNumS(x)?x.replace(/,/g,''):x)).join(','));
   const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(['\ufeff'+lines.join('\n')],{type:'text/csv'}));
   a.download='agrigate_purchase_report_'+fileStamp()+'.csv'; a.click();
 };
@@ -2004,18 +2015,18 @@ $('puPdf').onclick=()=>{
   const J=window.jspdf&&window.jspdf.jsPDF; if(!J){ alert('PDF library could not load. Check your internet connection and try again.'); return; }
   const doc=new J({orientation:'landscape',unit:'pt',format:'a4'});
   if(typeof doc.autoTable!=='function'){ alert('PDF table library could not load. Try again.'); return; }
-  const W=doc.internal.pageSize.getWidth(), ft=puFiltTxt(), T=puSum();
+  const R=puRep(c), W=doc.internal.pageSize.getWidth(), ft=puFiltTxt(), T=puSum();
   doc.setFont('helvetica','bold'); doc.setFontSize(16); doc.setTextColor(51,85,43); doc.text('Agrigate Network Ltd.',36,40);
   doc.setFont('helvetica','normal'); doc.setFontSize(10); doc.setTextColor(90,100,95);
   doc.text('Monthly Procurement Analysis',36,57); doc.text('Report period: '+(puPeriod()||'-'),36,72); if(ft) doc.text(ft,36,86);
   doc.text('Generated: '+new Date().toLocaleString('en-GB'),W-36,40,{align:'right'});
   if(T){ doc.setTextColor(22,35,28); doc.setFont('helvetica','bold'); doc.text('Purchase: '+fmt(T.q,2)+' MT    Value: '+money(T.a)+'    Entries: '+fmt(T.n),W-36,57,{align:'right'}); }
-  const numC=c.head.map((_,i)=>c.rows.filter(r=>r[i]).length&&c.rows.filter(r=>isNumS(r[i])).length/c.rows.filter(r=>r[i]).length>0.8&&i>0);
+  const numC=c.head.map((_,i)=>R.rows.filter(r=>r[i]).length&&R.rows.filter(r=>isNumS(r[i])).length/R.rows.filter(r=>r[i]).length>0.8&&i>0);
   const cs={}; numC.forEach((b,i)=>{ if(b) cs[i]={halign:'right'}; });
-  doc.autoTable({startY:ft?98:84,theme:'striped',head:[c.head],body:c.rows,
-    styles:{fontSize:8.5,cellPadding:4,textColor:[22,35,28]},headStyles:{fillColor:[51,85,43],textColor:255,fontStyle:'bold'},
+  doc.autoTable({startY:ft?98:84,theme:'striped',head:[R.head],body:R.rows,foot:[R.total],showFoot:'lastPage',
+    styles:{fontSize:8.5,cellPadding:4,textColor:[22,35,28]},headStyles:{fillColor:[51,85,43],textColor:255,fontStyle:'bold'},footStyles:{fillColor:[225,235,215],textColor:[22,35,28],fontStyle:'bold'},
     alternateRowStyles:{fillColor:[244,247,244]},columnStyles:cs,
-    didParseCell:d=>{ if(d.section==='head'&&numC[d.column.index]) d.cell.styles.halign='right'; },
+    didParseCell:d=>{ if((d.section==='head'||d.section==='foot')&&numC[d.column.index]) d.cell.styles.halign='right'; },
     margin:{left:36,right:36,bottom:34},
     didDrawPage:()=>{ doc.setFontSize(8); doc.setFont('helvetica','normal'); doc.setTextColor(120,130,125); doc.text('Page '+doc.internal.getCurrentPageInfo().pageNumber,W-36,doc.internal.pageSize.getHeight()-16,{align:'right'}); }});
   doc.save('agrigate_purchase_report_'+fileStamp()+'.pdf');
