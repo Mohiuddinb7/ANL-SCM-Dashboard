@@ -784,6 +784,14 @@ header.top h1,.stickytop h1{font-variant-numeric:normal;font-feature-settings:"t
 .plkc .tr.up{color:#3f8a2e}.plkc .tr.dn{color:var(--red)}
 .plkc .spk{position:absolute;right:0;bottom:0;width:46%;height:46px;opacity:.9;pointer-events:none}
 @media (prefers-color-scheme:dark){.plkc .tr.up{color:#8fbf4f}}
+
+/* ---- P&L statement: header band + table header match the chart cards ---- */
+.pltb{background:linear-gradient(90deg,#33552b 0%,#4d7a2c 55%,#8aa63a 100%);border-radius:12px 12px 0 0;border-bottom:0}
+.pltb .pltt h2,.pltb .plr{color:#fff!important}
+.pltb .plp{color:rgba(255,255,255,.85)}
+.pltb .dl button,.pltb .dl button.primary{background:#fff;border-color:#fff;color:#33552b}
+.pl thead th,.pl thead th.l{background:#33552b;color:#fff;border-color:rgba(255,255,255,.22)}
+.pl thead th:last-child{border-left-color:rgba(255,255,255,.4)}
 </style>
 </head>
 <body>
@@ -1898,7 +1906,7 @@ function renderPL(){
     {type:'bar',label:'Revenue',data:rvA,...bR,backgroundColor:pick(bi3,'#1f4d1a',grad('#7db84a','#3f7d2c')),yAxisID:'y',order:2},
     {type:'line',label:'Gross Profit',data:gpA,borderColor:'#16331a',backgroundColor:'#16331a',borderWidth:3,...pt,yAxisID:'y1',tension:.4,order:1}]},
     plugins:[hiBand(bi3),barVals(mm,true),pills(1,mm,22)],
-    options:{...base,layout:{padding:{top:16,right:4}},scales:{x:xs,y:{beginAtZero:true,title:axT('Revenue (BDT million)'),ticks:{callback:lblM}},y1:{position:'right',beginAtZero:true,suggestedMax:gpMax*1.35,title:axT('Gross Profit (BDT million)'),grid:{drawOnChartArea:false},ticks:{callback:lblM}}},plugins:{legend:{display:true,position:'top',align:'end',labels:{usePointStyle:true,boxWidth:10}},tooltip:{...tipBase,callbacks:{label:c=>' '+c.dataset.label+': '+mm(c.parsed.y),afterBody:its=>{ const i=its[0].dataIndex; return rvA[i]?'GP Margin: '+fmt(mgA[i],2)+'%':''; }}}}}});
+    options:{...base,layout:{padding:{top:16,right:4}},scales:{x:xs,y:{beginAtZero:true,title:axT('Revenue (BDT million)'),ticks:{callback:lblM}},y1:{position:'right',beginAtZero:true,suggestedMax:gpMax*1.35,title:axT('Gross Profit (BDT million)'),grid:{drawOnChartArea:false},ticks:{callback:lblM}}},plugins:{legend:{display:true,position:'top',labels:{usePointStyle:true,boxWidth:10}},tooltip:{...tipBase,callbacks:{label:c=>' '+c.dataset.label+': '+mm(c.parsed.y),afterBody:its=>{ const i=its[0].dataIndex; return rvA[i]?'GP Margin: '+fmt(mgA[i],2)+'%':''; }}}}}});
   { const tR=rvA.reduce((s,v)=>s+v,0), tG=gpA.reduce((s,v)=>s+v,0), el=$('plKp');
     if(el) el.innerHTML=`<div class="plk"><i>${ic('cash')}</i><div><div class="l">Total Revenue <small>(BDT)</small></div><div class="v">${mm(tR)}</div></div></div>`
       +`<div class="plk"><i>${ic('bars')}</i><div><div class="l">Total Gross Profit <small>(BDT)</small></div><div class="v">${mm(tG)}</div></div></div>`
