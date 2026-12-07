@@ -750,6 +750,21 @@ header.top h1,.stickytop h1{font-variant-numeric:normal;font-feature-settings:"t
 }
 .chart.tall{height:400px}
 @media (max-width:560px){.chart.tall{height:360px}}
+
+/* ---- P&L chart cards: green header band, roomy charts, KPI strip ---- */
+.plcard{padding:0!important}
+.plcard::before{display:none!important}
+.plcard h2{justify-content:flex-start!important;align-items:center!important;gap:12px;margin:0!important;padding:14px 20px!important;border:0!important;color:#fff!important;background:linear-gradient(90deg,#33552b 0%,#4d7a2c 55%,#8aa63a 100%)}
+.plcard h2 .pli{display:inline-flex;width:34px;height:34px;border-radius:9px;background:rgba(255,255,255,.16);align-items:center;justify-content:center}
+.plcard .chart{padding:12px 16px 16px;height:380px}
+@media (max-width:560px){.plcard .chart{height:340px;padding:10px 8px 12px}.plcard h2{padding:12px 14px!important}}
+.plkpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding:4px 16px 18px}
+.plk{display:flex;align-items:center;gap:14px;padding:14px 18px;border-radius:14px;background:var(--soft);border:1px solid var(--line)}
+.plk>i{flex:none;width:44px;height:44px;border-radius:50%;background:#33552b;color:#fff;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:700;font-size:20px}
+.plk>i svg{width:22px;height:22px}
+.plk .l{font-size:13px;font-weight:600;color:var(--ink)} .plk .l small{font-weight:500;color:var(--muted)}
+.plk .v{font-size:24px;font-weight:700;letter-spacing:-.02em;line-height:1.2;margin-top:2px}
+@media (max-width:760px){.plkpis{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -915,9 +930,9 @@ header.top h1,.stickytop h1{font-variant-numeric:normal;font-feature-settings:"t
     <div id="plMsg" class="pgmsg">Loading…</div>
     <section class="panel kpis" id="plK"></section>
     <div class="grid">
-      <div class="panel card"><h2>Monthly Sales vs COGS (BDT)</h2><div class="chart"><canvas id="plC2"></canvas></div></div>
-      <div class="panel card"><h2>Monthly Gross Profit &amp; Margin</h2><div class="chart"><canvas id="plC3"></canvas></div></div>
-      <div class="panel card full"><h2>Revenue vs Gross Profit (BDT)</h2><div class="chart"><canvas id="plC"></canvas></div></div>
+      <div class="panel card plcard"><h2><span class="pli"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V11M10 20V4M16 20v-6M22 20H2"/></svg></span>Monthly Sales vs COGS (BDT)</h2><div class="chart tall"><canvas id="plC2"></canvas></div></div>
+      <div class="panel card plcard"><h2><span class="pli"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg></span>Monthly Gross Profit &amp; Margin</h2><div class="chart tall"><canvas id="plC3"></canvas></div></div>
+      <div class="panel card plcard full"><h2><span class="pli"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg></span>Monthly Revenue &amp; Gross Profit Trend (BDT)</h2><div class="chart tall"><canvas id="plC"></canvas></div><div class="plkpis" id="plKp"></div></div>
       <div class="panel full"><div class="tbar pltb"><div class="pltt"><h2 id="plT">Monthly Gross Profit & Trading Performance Statement</h2><div class="plr" id="plR">Raw Material (RM) Trading</div><div class="plp" id="plP"></div></div><div class="dl" role="group" aria-label="Download"><button id="plPdf" class="primary" title="Download as PDF"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>PDF</button></div></div><div class="scroll"><table id="plTb" class="pl"></table></div></div>
     </div>
   </div>
@@ -1812,18 +1827,54 @@ function renderPL(){
   const lblM=v=>{ const m=v/1e6; return (Number.isInteger(m)?fmt(m,0):fmt(m,1))+'M'; }, nw=innerWidth<560, base={responsive:true,maintainAspectRatio:false};
   const xs={ticks:{maxRotation:ms.length>8||nw?60:0,autoSkip:true}};
   const axT=t=>({display:true,text:t,color:cs.getPropertyValue('--muted').trim(),font:{size:nw?11:12.5,weight:'600'},padding:6});
+  /* ---- upgraded P&L charts: gradient bars, value labels, best-month highlight + badge, margin pills ---- */
+  const dark=matchMedia('(prefers-color-scheme:dark)').matches, ink=cs.getPropertyValue('--ink').trim(), surf=cs.getPropertyValue('--surface').trim();
+  Chart.defaults.font.family=cs.getPropertyValue('--font');
+  const mm=v=>fmt(v/1e6,1)+'M', DG=dark?'#8fbf4f':'#33552b';
+  const gv=k=>ms.map(l=>k==='cogs'?Math.abs(g(l,'cogs')||0):(g(l,k)||0));
+  const rvA=gv('rev'), gpA=gv('gp'), cgA=gv('cogs');
+  const mgA=ms.map((l,i)=>rvA[i]?gpA[i]/rvA[i]*100:null);
+  const best=a=>{ let bi=-1,bv=-Infinity; a.forEach((v,i)=>{ if(v>bv){bv=v;bi=i;} }); return ms.length>1?bi:-1; };
+  const grad=(top,bot)=>c=>{ const a=c.chart.chartArea; if(!a) return top; const gr=c.chart.ctx.createLinearGradient(0,a.top,0,a.bottom); gr.addColorStop(0,top); gr.addColorStop(1,bot); return gr; };
+  const pick=(bi,hi,norm)=>c=>c.dataIndex===bi?hi:norm(c);
+  const rr=(ctx,x,y,w,h,r)=>{ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); };
+  const hiBand=bi=>({id:'plBand',beforeDatasetsDraw(ch){ if(bi<0) return; const ca=ch.chartArea, n=ms.length, w=(ca.right-ca.left)/n, x=ca.left+w*bi;
+    const c=ch.ctx; c.save(); rr(c,x+4,ca.top-6,w-8,ca.bottom-ca.top+6,10); c.fillStyle=dark?'rgba(143,191,79,.14)':'rgba(204,208,101,.28)'; c.fill(); c.restore(); }});
+  const badge=(bi,txt)=>({id:'plBadge',afterDatasetsDraw(ch){ if(bi<0) return; const ca=ch.chartArea, w=(ca.right-ca.left)/ms.length, cx=ca.left+w*(bi+.5), c=ch.ctx;
+    c.save(); c.font='700 12px '+Chart.defaults.font.family; const tw=c.measureText(txt).width, bw=tw+26, bh=24; let x=cx-bw/2; x=Math.max(ca.left,Math.min(x,ca.right-bw)); const y=Math.max(2,ca.top-bh-10);
+    rr(c,x,y,bw,bh,12); c.fillStyle='#33552b'; c.fill(); c.fillStyle='#fff'; c.textAlign='center'; c.textBaseline='middle'; c.fillText('★ '+txt,x+bw/2,y+bh/2+.5);
+    c.beginPath(); c.moveTo(cx-6,y+bh); c.lineTo(cx+6,y+bh); c.lineTo(cx,y+bh+6); c.closePath(); c.fillStyle='#33552b'; c.fill(); c.restore(); }});
+  const barVals=(fmtf,inside)=>({id:'plVals',afterDatasetsDraw(ch){ const c=ch.ctx; c.save(); c.font='700 '+(nw?10.5:12.5)+'px '+Chart.defaults.font.family; c.textAlign='center';
+    ch.data.datasets.forEach((ds,di)=>{ if(ds.type==='line'||ds.skipVals) return; ch.getDatasetMeta(di).data.forEach((el,i)=>{ const v=ds.data[i]; if(!v) return;
+      if(inside){ c.fillStyle='#fff'; c.textBaseline='top'; c.fillText(fmtf(v),el.x,el.y+8); } else { c.fillStyle=ink; c.textBaseline='bottom'; c.fillText(fmtf(v),el.x,el.y-5); } }); }); c.restore(); }});
+  const pills=(di,fmtf,off)=>({id:'plPills'+di,afterDatasetsDraw(ch){ const c=ch.ctx, m=ch.getDatasetMeta(di); if(m.hidden) return; c.save(); c.font='700 '+(nw?10.5:12)+'px '+Chart.defaults.font.family; c.textAlign='center'; c.textBaseline='middle';
+    m.data.forEach((el,i)=>{ const v=ch.data.datasets[di].data[i]; if(v==null) return; const t=fmtf(v), w=c.measureText(t).width+14, h=20, x=el.x-w/2, y=el.y+off-h/2;
+      rr(c,x,y,w,h,8); c.fillStyle=dark?'#1b2821':'#eaf4d9'; c.fill(); c.lineWidth=1; c.strokeStyle=dark?'#3c5444':'#b9d08a'; c.stroke(); c.fillStyle=dark?'#e7eee9':'#1f3d1a'; c.fillText(t,el.x,y+h/2+.5); }); c.restore(); }});
+  const pt={pointRadius:5,pointHoverRadius:7,pointBackgroundColor:'#fff',pointBorderColor:DG,pointBorderWidth:3};
+  const bR={borderRadius:{topLeft:8,topRight:8},borderSkipped:false,maxBarThickness:nw?34:64};
+  const bs=bestSales=>bestSales, bi1=best(rvA), bi2=best(gpA), bi3=best(rvA);
+  const tipBase={backgroundColor:'#16231c',titleColor:'#fff',bodyColor:'#e7eee9',padding:12,cornerRadius:10,boxPadding:5,titleFont:{size:14,weight:'700'}};
+  const lay={padding:{top:ms.length>1?38:20,right:4}};
   mk('plC2',{data:{labels:ms,datasets:[
-    {type:'bar',label:'Sales',data:ms.map(l=>g(l,'rev')||0),backgroundColor:colx},
-    {type:'bar',label:'COGS',data:ms.map(l=>Math.abs(g(l,'cogs')||0)),backgroundColor:'#c8a46a'}]},
-    options:{...base,scales:{x:xs,y:{title:axT('Amount (BDT million)'),ticks:{callback:lblM}}},plugins:{tooltip:{callbacks:{label:c=>c.dataset.label+': '+money(c.parsed.y)}}}}});
+    {type:'bar',label:'Sales',data:rvA,...bR,backgroundColor:pick(bi1,'#2f7d24',grad('#4fa83a','#2d7a22'))},
+    {type:'bar',label:'COGS',data:cgA,...bR,backgroundColor:pick(bi1,'#e0a93a',grad('#f4cf7a','#e6b45a'))}]},
+    plugins:[hiBand(bi1),barVals(mm),badge(bi1,'Best Performance')],
+    options:{...base,layout:lay,scales:{x:xs,y:{beginAtZero:true,title:axT('Amount (BDT million)'),ticks:{callback:lblM}}},plugins:{legend:{display:true,position:'top',labels:{usePointStyle:true,pointStyle:'circle',boxWidth:10}},tooltip:{...tipBase,callbacks:{label:c=>' '+c.dataset.label+': '+money(c.parsed.y),afterBody:its=>{ const i=its[0].dataIndex; return rvA[i]?'GP Margin: '+fmt(mgA[i],2)+'%':''; }}}}}});
   mk('plC3',{data:{labels:ms,datasets:[
-    {type:'bar',label:'Gross Profit',data:ms.map(l=>g(l,'gp')||0),backgroundColor:'#ccd065',yAxisID:'y'},
-    {type:'line',label:'Margin (%)',data:ms.map(l=>pc(g(l,'gp')||0,g(l,'rev'))),borderColor:'#33552b',backgroundColor:'#33552b',yAxisID:'y1',tension:.3}]},
-    options:{...base,scales:{x:xs,y:{title:axT('Gross profit (BDT million)'),ticks:{callback:lblM}},y1:{position:'right',title:axT('Gross margin (%)'),grid:{drawOnChartArea:false},ticks:{callback:v=>fmt(v,0)+'%'}}},plugins:{tooltip:{callbacks:{label:c=>c.dataset.label+': '+(c.datasetIndex?fmt(c.parsed.y,2)+'%':money(c.parsed.y))}}}}});
+    {type:'bar',label:'Gross Profit',data:gpA,...bR,backgroundColor:pick(bi2,'#3f8a2e',grad('#c9e68a','#a9d05e')),yAxisID:'y',order:2},
+    {type:'line',label:'Margin (%)',data:mgA,borderColor:DG,backgroundColor:DG,borderWidth:3,...pt,yAxisID:'y1',tension:.4,order:1}]},
+    plugins:[hiBand(bi2),barVals(mm),pills(1,v=>fmt(v,1)+'%',-20),badge(bi2,'Strong Growth')],
+    options:{...base,layout:lay,scales:{x:xs,y:{beginAtZero:true,title:axT('Gross profit (BDT million)'),ticks:{callback:lblM}},y1:{position:'right',title:axT('Gross margin (%)'),grid:{drawOnChartArea:false},ticks:{callback:v=>fmt(v,0)+'%'}}},plugins:{legend:{display:true,position:'top',labels:{usePointStyle:true,boxWidth:10}},tooltip:{...tipBase,callbacks:{label:c=>' '+c.dataset.label+': '+(c.dataset.yAxisID==='y1'?fmt(c.parsed.y,2)+'%':money(c.parsed.y))}}}}});
+  const gpMax=Math.max(1,...gpA);
   mk('plC',{data:{labels:ms,datasets:[
-    {type:'bar',label:'Revenue',data:ms.map(l=>g(l,'rev')||0),backgroundColor:colx,yAxisID:'y'},
-    {type:'line',label:'Gross Profit',data:ms.map(l=>g(l,'gp')||0),borderColor:'#8a9420',backgroundColor:'#ccd065',pointRadius:4,yAxisID:'y1',tension:.3}]},
-    options:{...base,scales:{x:xs,y:{title:axT('Revenue (BDT million)'),ticks:{callback:lblM}},y1:{position:'right',title:axT('Gross profit (BDT million)'),grid:{drawOnChartArea:false},ticks:{callback:lblM}}},plugins:{tooltip:{callbacks:{label:c=>c.dataset.label+': '+money(c.parsed.y)}}}}});
+    {type:'bar',label:'Revenue',data:rvA,...bR,backgroundColor:pick(bi3,'#1f4d1a',grad('#7db84a','#3f7d2c')),yAxisID:'y',order:2},
+    {type:'line',label:'Gross Profit',data:gpA,borderColor:'#16331a',backgroundColor:'#16331a',borderWidth:3,...pt,yAxisID:'y1',tension:.4,order:1}]},
+    plugins:[hiBand(bi3),barVals(mm,true),pills(1,mm,22)],
+    options:{...base,layout:{padding:{top:16,right:4}},scales:{x:xs,y:{beginAtZero:true,title:axT('Revenue (BDT million)'),ticks:{callback:lblM}},y1:{position:'right',beginAtZero:true,suggestedMax:gpMax*1.35,title:axT('Gross Profit (BDT million)'),grid:{drawOnChartArea:false},ticks:{callback:lblM}}},plugins:{legend:{display:true,position:'top',align:'end',labels:{usePointStyle:true,boxWidth:10}},tooltip:{...tipBase,callbacks:{label:c=>' '+c.dataset.label+': '+mm(c.parsed.y),afterBody:its=>{ const i=its[0].dataIndex; return rvA[i]?'GP Margin: '+fmt(mgA[i],2)+'%':''; }}}}}});
+  { const tR=rvA.reduce((s,v)=>s+v,0), tG=gpA.reduce((s,v)=>s+v,0), el=$('plKp');
+    if(el) el.innerHTML=`<div class="plk"><i>${ic('cash')}</i><div><div class="l">Total Revenue <small>(BDT)</small></div><div class="v">${mm(tR)}</div></div></div>`
+      +`<div class="plk"><i>${ic('bars')}</i><div><div class="l">Total Gross Profit <small>(BDT)</small></div><div class="v">${mm(tG)}</div></div></div>`
+      +`<div class="plk"><i class="pct">%</i><div><div class="l">Average GP Margin</div><div class="v">${tR?fmt(tG/tR*100,2)+'%':'–'}</div></div></div>`; }
 }
 $('plProd').onchange=renderPL; $('plQ').oninput=renderPL;
 $('plMonth').onchange=()=>{ if(!PLD) return; const v=$('plMonth').value; if(v){ $('plFrom').value=v; $('plTo').value=v; } else { $('plFrom').value=PLD.months[0]; $('plTo').value=PLD.months[PLD.months.length-1]; } renderPL(); };
