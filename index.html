@@ -1787,7 +1787,8 @@ function renderPL(){
   /* Product filter: revenue + volume come from the product's revenue line, cost from the product's cost line (same name), GP = revenue - cost */
   const PRS=$('plProd').value, QR=$('plQ').value.trim(), QS=QR.toLowerCase(), PR=!!(PRS||QS);
   const selRev=PR?D.subs.filter(x=>x.sec==='rev'&&(!PRS||x.lab===PRS)&&(!QS||x.lab.toLowerCase().includes(QS))):[];
-  const selCost=PR?D.subs.filter(x=>x.sec==='cost'&&selRev.some(r=>r.lab.toLowerCase()===x.lab.toLowerCase())):[];
+  const nk=t=>String(t).toLowerCase().replace(/cost of (cost of )?sales/g,' ').replace(/\bsales\b/g,' ').replace(/\bcost\b/g,' ').replace(/\s+/g,' ').trim();   /* "Soybean Sales (After Extraction)" and "Soybean Cost of Sales (After Extraction)" -> same product key */
+  const selCost=PR?D.subs.filter(x=>x.sec==='cost'&&selRev.some(r=>nk(r.lab)===nk(x.lab))):[];
   const sv=(l,list,f)=>{ let any=false,t=0; list.forEach(sb=>{ const e=D.M[l].subs.find(y=>y.s===sb); if(e&&e[f]!=null){ any=true; t+=e[f]; } }); return any?t:null; };
   const g=(l,k)=>{ if(!PR) return D.M[l][k];
     const ra=sv(l,selRev,'a'), rq=sv(l,selRev,'q'), ca=sv(l,selCost,'a');
@@ -1826,7 +1827,7 @@ function renderPL(){
     R('Volume (MT)','rev',{vol:1,bold:1}); R('Revenue','rev',{bold:1}); R('Cost of Sales','cogs',{bold:1});
     R('Gross Profit','gp',{bold:1}); R('Gross Profit Margin (%)','gp',{pct:'rev',it:1});
   } else {                                           /* final P&L format */
-  const dl=t=>/sales/i.test(t)?t:t+' Sales', cl=t=>dl(t).replace(/\bSales\b/i,'Cost of Sales'), SP=()=>R('','rev',{sec:1,sp:1});
+  const dl=t=>/sales/i.test(t)?t:t+' Sales', cl=t=>/cost of sales/i.test(t)?t:dl(t).replace(/\bSales\b/i,'Cost of Sales'), SP=()=>R('','rev',{sec:1,sp:1});
   R('Sales Volume (MT)','rev',{sec:1});
   RV.forEach(s=>rows.push({lab:dl(s.lab),sub:s,ind:1,vol:1}));      /* product-wise volume (MT) */
   R('Total Sales Volume (MT)','rev',{vol:1,bold:1});
