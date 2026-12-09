@@ -792,6 +792,57 @@ header.top h1,.stickytop h1{font-variant-numeric:normal;font-feature-settings:"t
 .pltb .dl button,.pltb .dl button.primary{background:#fff;border-color:#fff;color:#33552b}
 .pl thead th,.pl thead th.l{background:#33552b;color:#fff;border-color:rgba(255,255,255,.22)}
 .pl thead th:last-child{border-left-color:rgba(255,255,255,.4)}
+
+/* ---- Procurement page: KPI strip, chart cards, summary + report table colours ---- */
+.plkcards.five{grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+@media (max-width:1280px){.plkcards.five{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:820px){.plkcards.five{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:520px){.plkcards.five{grid-template-columns:1fr}}
+.plkcards.five .plkc{padding:14px 14px 13px;gap:12px}
+.plkcards.five .plkc .ico{width:46px;height:46px}
+.plkcards.five .plkc .ico svg{width:23px;height:23px}
+.plkcards.five .plkc .t{font-size:13px}
+.plkcards.five .plkc .v{font-size:20px}
+.plkcards.five .plkc .s{font-size:12px}
+.plcard h2 .ctot{margin-left:auto;color:rgba(255,255,255,.92)!important;font-size:13px;font-weight:600;letter-spacing:0;text-transform:none;white-space:nowrap}
+.pubody{display:flex;gap:16px;align-items:center;padding:14px 16px 16px}
+.puch{position:relative;flex:1;min-width:0}
+.pudon{position:relative;flex:none;width:176px;height:176px}
+.pudon .dc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none;padding:0 36px}
+.pudon .dc b{font-size:26px;font-weight:700;letter-spacing:-.02em;line-height:1.1}
+.pudon .dc span{font-size:12px;color:var(--muted);line-height:1.25;margin-top:3px}
+.putop{flex:none;width:176px;border-radius:14px;padding:16px 12px;text-align:center;background:color-mix(in srgb,var(--green) 10%,var(--surface));border:1px solid var(--line)}
+.putop .tro{width:44px;height:44px;margin:0 auto 6px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#2f7d24}
+.putop .tro svg{width:34px;height:34px}
+.putop .tl{font-size:13px;color:var(--muted);font-weight:600}
+.putop .tn{font-size:15px;font-weight:700;line-height:1.3;margin-top:4px;overflow-wrap:anywhere}
+.putop .tp{font-size:30px;font-weight:700;letter-spacing:-.02em;color:#2f7d24;margin-top:10px;line-height:1.1}
+.putop .ts{font-size:12px;color:var(--muted);margin-top:2px}
+@media (max-width:700px){.pubody{flex-direction:column;align-items:stretch}.pudon{align-self:center}.putop{width:auto}}
+.putools{display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding:14px 16px 0}
+.putools label{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--ink);cursor:pointer}
+.putools select{height:34px;max-width:230px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink);padding:0 10px;font:inherit;font-weight:500}
+.putools select:disabled{opacity:.5}
+.putools .cmp input{position:absolute;opacity:0;pointer-events:none}
+.putools .cmp .sw{position:relative;width:38px;height:22px;border-radius:999px;background:var(--line);transition:background .15s}
+.putools .cmp .sw::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .15s}
+.putools .cmp input:checked+.sw{background:#3f8a2e}
+.putools .cmp input:checked+.sw::after{transform:translateX(16px)}
+.putools .cmp input:focus-visible+.sw{outline:2px solid #3f8a2e;outline-offset:2px}
+.putog{margin-left:auto;display:inline-flex;padding:3px;border-radius:999px;background:rgba(255,255,255,.2);text-transform:none;letter-spacing:0}
+.putog button{border:0;background:transparent;color:#fff;height:30px;padding:0 16px;border-radius:999px;font-weight:600;font-size:13px;cursor:pointer}
+.putog button.on{background:#fff;color:#33552b}
+.puband{background:linear-gradient(90deg,#33552b 0%,#4d7a2c 55%,#8aa63a 100%);border-radius:12px 12px 0 0;border-bottom:0}
+.puband h2,.puband .sub{color:#fff!important}
+.puband .dl button,.puband .dl button.primary{background:#fff;border-color:#fff;color:#33552b}
+.pm thead th,.pm thead th:first-child,#puD thead th{background:#33552b;color:#fff;border-color:rgba(255,255,255,.22)}
+.pm thead th.b,.pm thead th.g{border-left-color:rgba(255,255,255,.28)}
+.pm thead th:first-child{border-right-color:rgba(255,255,255,.28)}
+
+.plkcards.five .plkc{padding:14px 12px 13px;gap:10px}
+.plkcards.five .plkc .ico{width:42px;height:42px}
+.plkcards.five .plkc .ico svg{width:21px;height:21px}
+.plkcards.five .plkc .v{font-size:19px}
 </style>
 </head>
 <body>
@@ -937,20 +988,20 @@ header.top h1,.stickytop h1{font-variant-numeric:normal;font-feature-settings:"t
 
   <div id="pgPurch" class="hidden">
     <div id="puMsg" class="pgmsg">Loading…</div>
-    <section class="panel kpis" id="puK"></section>
+    <section class="plkcards five" id="puK"></section>
     <div class="viewrow" id="puVR">
       <div class="tabs" role="group" aria-label="View"><button id="puVd" aria-pressed="true">Dashboard</button><button id="puVt" aria-pressed="false">Table view</button></div>
       <div class="sub" id="puCnt"></div>
     </div>
     <section id="puDash" class="grid">
-      <div class="panel card"><h2>Product-wise purchase value (%)<span class="ctot" id="puc1tot"></span></h2><div class="piewrap"><div class="chart"><canvas id="puC1"></canvas></div><ul class="pieleg" id="puC1leg"></ul></div></div>
-      <div class="panel card"><h2>Product-wise purchase quantity (MT)<span class="ctot" id="puc2tot"></span></h2><div class="chart"><canvas id="puC2"></canvas></div></div>
-      <div class="panel card" id="puG4"><h2>Supplier-wise purchase value (BDT)<span class="ctot" id="puc4tot"></span></h2><ul class="suplist" id="puSupList"></ul></div>
-      <div class="panel card" id="puG5"><h2>Monthly average rate by product</h2><div class="chart"><canvas id="puC5"></canvas></div></div>
-      <div class="panel card full"><h2 id="puC3T">Month-wise purchase (MT)</h2><div class="chart"><canvas id="puC3"></canvas></div></div>
-      <div class="panel full"><div class="tbar"><h2>Month-wise purchase summary</h2><span class="sub">MT and value for each product, with month total</span></div><div class="scroll"><table id="puM" class="pm"></table></div></div>
+      <div class="panel card plcard"><h2><span class="pli"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12A9 9 0 1 1 12 3v9z"/><path d="M15.5 3.6A9 9 0 0 1 20.4 8.5H15.5z"/></svg></span><span id="puC1T">Product-wise purchase value (BDT)</span><span class="ctot" id="puc1tot"></span></h2><div class="pubody"><div class="puch" id="puC1w"><canvas id="puC1"></canvas></div><div class="pudon"><canvas id="puC1d"></canvas><div class="dc" id="puDc"></div></div></div></div>
+      <div class="panel card plcard" id="puQc"><h2><span class="pli"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.6"/><circle cx="18" cy="20" r="1.6"/><path d="M2 3h3l2.6 12.2a2 2 0 002 1.6h8.200a2 2 0 002-1.500L21.500 7H6"/></svg></span>Product-wise purchase quantity (MT)<span class="ctot" id="puc2tot"></span></h2><div class="pubody"><div class="puch" id="puC2w"><canvas id="puC2"></canvas></div></div></div>
+      <div class="panel card plcard" id="puG4"><h2><span class="pli"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 00-3-3.9M16 3.1a4 4 0 010 7.8"/></svg></span>Supplier-wise purchase value (BDT)<span class="ctot" id="puc4tot"></span></h2><div class="pubody"><div class="puch" id="puC4w"><canvas id="puC4"></canvas></div><div class="putop" id="puTop"></div></div></div>
+      <div class="panel card plcard" id="puG5"><h2><span class="pli"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg></span>Monthly average rate by product</h2><div class="putools"><label>Select Product<select id="puRsel"></select></label><label class="cmp"><input type="checkbox" id="puCmp"><span class="sw"></span>Compare Mode</label></div><div class="chart tall"><canvas id="puC5"></canvas></div></div>
+      <div class="panel card plcard full"><h2><span class="pli"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V11M10 20V4M16 20v-6M22 20H2"/></svg></span><span id="puC3T">Month-wise purchase weight (MT)</span><span class="putog" id="puTog"><button id="puTq" class="on" type="button">Weight (MT)</button><button id="puTa" type="button">Value (BDT)</button></span></h2><div class="chart tall"><canvas id="puC3"></canvas></div></div>
+      <div class="panel full pusum"><div class="tbar puband"><h2>Month-wise purchase summary</h2><span class="sub">MT and value for each product, with month total</span></div><div class="scroll"><table id="puM" class="pm"></table></div></div>
     </section>
-    <section id="puTab" class="panel hidden"><div class="tbar"><h2>Month to Month Purchase Report</h2><div class="dl" role="group" aria-label="Download"><button id="puPdf" class="primary" title="Download as PDF"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>PDF</button><button id="puCsv" title="Download as CSV"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>CSV</button></div></div><div class="scroll"><table id="puD"></table></div></section>
+    <section id="puTab" class="panel hidden"><div class="tbar puband"><h2>Month to Month Purchase Report</h2><div class="dl" role="group" aria-label="Download"><button id="puPdf" class="primary" title="Download as PDF"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>PDF</button><button id="puCsv" title="Download as CSV"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>CSV</button></div></div><div class="scroll"><table id="puD"></table></div></section>
   </div>
 
   <div id="pgPL" class="hidden">
@@ -2040,11 +2091,11 @@ async function loadPurch(){
     msg.classList.add('hidden'); LIVE.Purch=nowT(); if(CURPG==='Purch') setLive('ok',LIVE.Purch);
   }catch(e){ msg.className='pgmsg err panel'; if(CURPG==='Purch') setLive('off'); msg.textContent=e.message; }
 }
-let puV='dash';
+let puV='dash', puStk='qty', puRP='', puCmp=false;
 function puView(v){
   const d=v==='dash'; puV=v; $('puDash').classList.toggle('hidden',!d); $('puTab').classList.toggle('hidden',d);
   $('puVd').setAttribute('aria-pressed',d); $('puVt').setAttribute('aria-pressed',!d);
-  if(d) ['puC1','puC2','puC3','puC4','puC5'].forEach(k=>charts[k]&&charts[k].resize());
+  if(d) ['puC1','puC1d','puC2','puC3','puC4','puC5'].forEach(k=>charts[k]&&charts[k].resize());
 }
 $('puVd').onclick=()=>puView('dash'); $('puVt').onclick=()=>puView('table');
 function puFilt(){
@@ -2132,7 +2183,7 @@ function renderPurch(nrows){
   if(!A){ $('puDash').classList.add('hidden'); $('puTab').classList.remove('hidden'); return; }
   puView(puV);
   const R=puFilt();
-  if(!R.length){ $('puK').innerHTML='<div class="kpi"><div class="l">No purchases match the selected filters</div></div>'; $('puDash').classList.add('hidden'); return; }
+  if(!R.length){ $('puK').innerHTML='<div class="plkc" style="grid-column:1/-1"><div class="mid"><div class="t">No purchases match the selected filters</div></div></div>'; $('puDash').classList.add('hidden'); return; }
   const tq=sum(R,'qty'), ta=sum(R,'amt'), hasQ=tq>0, hasA=ta>0;
   const kg=/kg/i.test(A.qHdr)||(!/\bmt\b|ton/i.test(A.qHdr)&&tq>=100000), U=kg?1000:1;
   const key=hasA?'amt':'qty';
@@ -2143,18 +2194,13 @@ function renderPurch(nrows){
   const cr=v=>money(v).replace('BDT ',''), crO=v=>fmt(v/1e7,2)+' Cr', mtf=v=>fmt(v,2);   /* crO: always Crore (product-wise lists) */
   const parties=new Set(R.map(d=>d.party).filter(Boolean)).size;
   const list=(k,f)=>'<ul class="plist">'+[...items].sort((a,b)=>b[k]-a[k]).map(x=>`<li><span><i class="dot" style="background:${colorFor(x.k,order.indexOf(x.k))}"></i>${esc(x.k)}</span><b>${f(x[k])}</b></li>`).join('')+`<li class="tot"><span>Total</span><b>${f(items.reduce((s,x)=>s+x[k],0))}</b></li></ul>`;
-  $('puK').innerHTML=`
-    <div class="kpi"><div class="flow">
-      <div><div class="l">${ic('scale')}Total Purchase Weight</div><div class="v">${hasQ?kfull(fmt(tq/U,2)+' MT'):'–'}</div><div class="s">${hasQ?fmt(tq,0)+(kg?' kg':' MT'):'no quantity in sheet'}</div></div>
-      <div><div class="l">${ic('cash')}Total Purchase Value</div><div class="v">${hasA?kfull(money(ta)):'–'}</div><div class="s">${hasA?'BDT '+fmt(ta):'no amount in sheet'}</div></div>
-    </div></div>
-    <div class="kpi"><div class="l">${ic('bars')}Product-Wise Purchase Weight (MT)</div>${list('qty',mtf)}</div>
-    <div class="kpi"><div class="l">${ic('pie')}Product-Wise Purchase Value (BDT)</div>${list('amt',crO)}</div>
-    <div class="kpi"><div class="flow flow3">
-      <div><div class="l">${ic('doc')}Total Purchase Entries</div><div class="v">${fmt(R.length)}</div><div class="s">${items.length} Product${items.length===1?'':'s'}</div></div>
-      <div><div class="l">${ic('cal')}Months Covered</div><div class="v">${months.length}</div><div class="s">${esc(mlab(months[0].k))} – ${esc(mlab(months[months.length-1].k))}</div></div>
-      <div><div class="l">${ic('users')}Unique Suppliers</div><div class="v">${parties||'–'}</div><div class="s">Suppliers Used</div></div>
-    </div></div>`;
+  { const kc=(cls,icon,t,v,s1)=>`<div class="plkc ${cls}"><i class="ico">${icon}</i><div class="mid"><div class="t">${t}</div><div class="v">${v}</div><div class="s">${s1}</div></div></div>`;
+    $('puK').innerHTML=
+      kc('c1',ic('scale'),'Total Purchase Weight',hasQ?fmt(tq/U,2)+' MT':'–',hasQ?fmt(tq,0)+(kg?' kg':' MT'):'no quantity in sheet')
+     +kc('c2',ic('cash'),'Total Purchase Value',hasA?kfull(money(ta)):'–',hasA?'BDT '+fmt(ta):'no amount in sheet')
+     +kc('c1',ic('doc'),'Total Purchase Entries',fmt(R.length),items.length+' Product'+(items.length===1?'':'s'))
+     +kc('c1',ic('users'),'Active Suppliers',parties||'–','Suppliers Used')
+     +kc('c4',ic('cal'),'Months Covered',months.length,esc(mlab(months[0].k))+' – '+esc(mlab(months[months.length-1].k))); }
   /* chart defaults (same as supply) */
   const cs=getComputedStyle(document.documentElement);
   Chart.defaults.color=cs.getPropertyValue('--muted').trim(); Chart.defaults.borderColor=cs.getPropertyValue('--line').trim();
@@ -2169,35 +2215,89 @@ function renderPurch(nrows){
   const pieIn={id:'puPie',afterDatasetsDraw(ch){ const ctx=ch.ctx, ds=ch.data.datasets[0], tot=ds.data.reduce((a,b)=>a+b,0); if(!tot) return;
     ctx.save(); ctx.font='700 14px '+Chart.defaults.font.family; ctx.textAlign='center'; ctx.textBaseline='middle';
     ch.getDatasetMeta(0).data.forEach((el,i)=>{ const pc=ds.data[i]/tot*100; if(pc<6) return; const pos=el.tooltipPosition(); ctx.fillStyle=lum(colors[i])>0.55?'#1b2410':'#fff'; ctx.fillText(fmt(pc,1)+'%',pos.x,pos.y); }); ctx.restore(); }};
+  /* ---- Procurement dashboard: green bars, donut, supplier bars + top-supplier card, rate trend, stacked months ---- */
   const tot1=items.reduce((s,x)=>s+x[key],0)||1;
-  mk('puC1',{type:'pie',plugins:[pieIn],data:{labels:items.map(x=>x.k),datasets:[{data:items.map(x=>x[key]),backgroundColor:colors,borderColor:surf,borderWidth:3,hoverOffset:6}]},
-    options:{...base,layout:{padding:10},plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>` ${c.label}: ${hasA?'BDT '+fmt(c.raw):fmt(c.raw,2)+' MT'} (${fmt(c.raw/tot1*100,2)}%)`}}}}});
-  $('puC1leg').innerHTML='<li class="hd"><span></span><span>Product</span><span class="r">'+(hasA?'Value (BDT)':'Qty (MT)')+'</span><span class="r">Share</span></li>'
-    +items.map((x,i)=>{const pc=x[key]/tot1*100; return `<li><i style="background:${colors[i]}"></i><span class="nm">${esc(x.k)}</span><span class="vl r">${hasA?crO(x.amt):mtf(x.qty)}</span><b class="r">${pc>0&&pc<0.1?'&lt;0.1':fmt(pc,1)}%</b></li>`;}).join('')
-    +`<li class="tot"><span></span><span class="nm">Total</span><span class="vl r">${hasA?crO(ta):mtf(tq/U)}</span><b class="r">100%</b></li>`;
+  const PUC=['#2f7d24','#9ccc65','#f4c542','#f08a24','#4a9fd8','#8e7cc3','#2f8f83','#b5432f','#c06c9a','#a1887f'], OTH='#9aa5b1', pcol=i=>PUC[i%PUC.length];
+  const rrp=(c,x,y,w,h,r)=>{ c.beginPath(); c.moveTo(x+r,y); c.arcTo(x+w,y,x+w,y+h,r); c.arcTo(x+w,y+h,x,y+h,r); c.arcTo(x,y+h,x,y,r); c.arcTo(x,y,x+w,y,r); c.closePath(); };
+  const xT=(isA)=>v=>isA?fmt(v/1e7,0):(v>=1000?fmt(v/1000,0)+'K':fmt(v,0));
+  const hbar=(id,wrapId,labels,vals,lblFn,tipFn,xTitle,xTick,pad,colFn)=>{
+    const wrap=$(wrapId); if(wrap) wrap.style.height=Math.max(230,labels.length*(nw?32:36)+60)+'px';
+    const mx=Math.max(...vals,1);
+    mk(id,{type:'bar',data:{labels,datasets:[{data:vals,borderRadius:6,borderSkipped:false,barPercentage:.64,categoryPercentage:.92,maxBarThickness:24,
+        backgroundColor:c=>{ if(colFn){ const k=colFn(c.dataIndex); if(k) return k; } const a=c.chart.chartArea; if(!a) return '#3f8a2e'; const g=c.chart.ctx.createLinearGradient(a.left,0,a.right,0); g.addColorStop(0,'#2f7d24'); g.addColorStop(1,'#6bb04a'); return g; }}]},
+      plugins:[{id:id+'Lb',afterDatasetsDraw(ch){ const c=ch.ctx; c.save(); c.font='600 '+(nw?11:12.5)+'px '+Chart.defaults.font.family; c.textBaseline='middle';
+        ch.getDatasetMeta(0).data.forEach((el,i)=>{ const v=vals[i]; if(v==null) return; const t=lblFn(v,i), w=c.measureText(t).width; let x=el.x+7; c.textAlign='left'; c.fillStyle=ink;
+          if(x+w>ch.width-2){ x=el.x-8; c.textAlign='right'; c.fillStyle='#fff'; } c.fillText(t,x,el.y); }); c.restore(); }}],
+      options:{...base,indexAxis:'y',layout:{padding:{right:6}},plugins:{legend:{display:false},tooltip:{callbacks:{title:its=>labels[its[0].dataIndex],label:c=>' '+tipFn(c.raw,c.dataIndex)}}},
+        scales:{x:{beginAtZero:true,max:mx*pad,title:ax(xTitle),ticks:{callback:xTick}},y:{grid:{display:false},ticks:{autoSkip:false,callback(v){ const t=String(this.getLabelForValue(v)); return t.length>(nw?18:26)?t.slice(0,(nw?17:25))+'…':t; }}}}}});
+  };
+  $('puC1T').textContent=hasA?'Product-wise purchase value (BDT)':'Product-wise purchase share (MT)';
+  hbar('puC1','puC1w',items.map(x=>x.k),items.map(x=>x[key]),v=>(hasA?crO(v):mtf(v)+' MT')+' ('+fmt(v/tot1*100,1)+'%)',v=>(hasA?'BDT '+fmt(v):fmt(v,2)+' MT')+' ('+fmt(v/tot1*100,2)+'%)',hasA?'Purchase Value (Crore BDT)':'Quantity (MT)',xT(hasA),1.62);
+  mk('puC1d',{type:'doughnut',data:{labels:items.map(x=>x.k),datasets:[{data:items.map(x=>x[key]),backgroundColor:items.map((x,i)=>pcol(i)),borderColor:surf,borderWidth:3,hoverOffset:4}]},
+    options:{...base,cutout:'66%',layout:{padding:4},plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>` ${c.label}: ${hasA?'BDT '+fmt(c.raw):fmt(c.raw,2)+' MT'} (${fmt(c.raw/tot1*100,2)}%)`}}}}});
+  $('puDc').innerHTML=`<b>${fmt(items[0][key]/tot1*100,1)}%</b><span>${esc(items[0].k)}</span>`;
   $('puc1tot').textContent=hasA?'Total Purchase '+money(ta):'Total '+mt(tq*(kg?1:1000));
   $('puc2tot').textContent=hasQ?'Total Purchase '+fmt(tq/U,2)+' MT':'';
+  $('puQc').classList.toggle('hidden',!hasQ);
   const bq=[...items].sort((a,b)=>b.qty-a.qty);
-  mk('puC2',{type:'bar',plugins:[barLbl],data:{labels:bq.map(x=>x.k),datasets:[{label:'Purchase (MT)',data:bq.map(x=>+x.qty.toFixed(2)),backgroundColor:bq.map(x=>colorFor(x.k,order.indexOf(x.k))),maxBarThickness:90}]},
-    options:{...base,layout:{padding:{top:22}},plugins:{legend:{display:false}},scales:{x:{title:ax('Product'),ticks:{minRotation:0,maxRotation:0,autoSkip:false,callback(v){return wrapLbl(this.getLabelForValue(v));}}},y:{title:ax('Metric Ton (MT)')}}}});
-  /* month-wise stacked by product */
-  const k3=hasQ?'qty':'amt', top=items.slice(0,7), rest=items.slice(7);
-  const ds=top.map((x,i)=>({label:x.k,data:months.map(mo=>sum(mo.rows.filter(d=>d.item===x.k),k3==='qty'?'qty':'amt')/(k3==='qty'?U:1)),backgroundColor:colors[i],maxBarThickness:70}));
-  if(rest.length){ const rs=new Set(rest.map(x=>x.k)); ds.push({label:'Other',data:months.map(mo=>sum(mo.rows.filter(d=>rs.has(d.item)),k3==='qty'?'qty':'amt')/(k3==='qty'?U:1)),backgroundColor:'#9aa58f',maxBarThickness:70}); }
-  $('puC3T').textContent=hasQ?'Month-wise purchase weight (MT)':'Month-wise purchase value (BDT)';
-  const n3=months.length;
-  mk('puC3',{type:'bar',data:{labels:months.map(x=>mlab(x.k)),datasets:ds},
-    options:{...base,plugins:{legend:{display:true,position:'bottom',labels:{boxWidth:12,boxHeight:12}},tooltip:{callbacks:{label:c=>` ${c.dataset.label}: ${k3==='qty'?fmt(c.raw,2)+' MT':money(c.raw)}`}}},
-      scales:{x:{stacked:true,title:ax('Month'),ticks:{maxRotation:n3>8?45:0}},y:{stacked:true,title:ax(k3==='qty'?'Metric Ton (MT)':'BDT'),ticks:{callback:v=>k3==='qty'?fmt(v):fmt(v/1e5,0)+'L'}}}}});
+  if(hasQ) hbar('puC2','puC2w',bq.map(x=>x.k),bq.map(x=>+x.qty.toFixed(2)),v=>fmt(v,2)+' MT',v=>fmt(v,2)+' MT','Quantity (MT)',xT(false),1.42);
+  /* suppliers: top 9 + Others, and a Top Supplier card */
   const supAll=[...group(R.filter(d=>d.party),d=>d.party)].map(([k,v])=>({k,amt:sum(v,'amt'),qty:sum(v,'qty')/U})).sort((a,b)=>hasA?b.amt-a.amt:b.qty-a.qty);
   $('puG4').classList.toggle('hidden',!supAll.length);
-  const sv=x=>hasA?cr(x.amt):mtf(x.qty), sk=hasA?'amt':'qty', smax=supAll.length?supAll[0][sk]||1:1, stot=supAll.reduce((t,x)=>t+x[sk],0);
-  $('puSupList').innerHTML=supAll.map((x,i)=>{const c=barColor(i); return `<li title="${esc(x.k)}"><i style="background:${c}"></i><span class="nm">${esc(x.k)}</span><b>${sv(x)}</b><span class="bar"><em style="width:${Math.max(2,x[sk]/smax*100)}%;background:${c}"></em></span></li>`;}).join('')
-    +(supAll.length?`<li class="tot"><i style="background:transparent"></i><span class="nm">Total (${supAll.length} suppliers)</span><b>${hasA?cr(stot):mtf(stot)}</b></li>`:'');
+  if(supAll.length){
+    const sk=hasA?'amt':'qty', refTot=(hasA?ta:tq/U)||1, SUPN=9, sTop=supAll.slice(0,SUPN), sRest=supAll.slice(SUPN);
+    const sRows=sRest.length?sTop.concat([{k:'Others',amt:sRest.reduce((t,x)=>t+x.amt,0),qty:sRest.reduce((t,x)=>t+x.qty,0)}]):sTop;
+    hbar('puC4','puC4w',sRows.map(x=>x.k),sRows.map(x=>x[sk]),v=>hasA?crO(v):mtf(v)+' MT',v=>hasA?'BDT '+fmt(v):fmt(v,2)+' MT',hasA?'Purchase Value (Crore BDT)':'Quantity (MT)',xT(hasA),1.34,i=>sRest.length&&i===sRows.length-1?'#9aa5b1':null);
+    $('puTop').innerHTML=`<div class="tro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0zM17 5h3v2a3 3 0 01-3 3M7 5H4v2a3 3 0 003 3"/></svg></div><div class="tl">Top Supplier</div><div class="tn">${esc(supAll[0].k)}</div><div class="tp">${fmt(supAll[0][sk]/refTot*100,1)}%</div><div class="ts">of Total Purchase</div>`;
+  }
   $('puc4tot').textContent=hasA?'':'(MT)';
-  const rt=items.slice(0,4), rk=kg?'kg':'MT';
-  $('puG5').classList.toggle('hidden',!(hasA&&hasQ));
-  if(hasA&&hasQ) mk('puC5',{type:'line',data:{labels:months.map(x=>mlab(x.k)),datasets:rt.map(x=>{const c=colorFor(x.k,order.indexOf(x.k)); return {label:x.k,data:months.map(mo=>{const v=mo.rows.filter(d=>d.item===x.k), q=sum(v,'qty'); return q?+(sum(v,'amt')/q).toFixed(2):null;}),borderColor:c,backgroundColor:c,tension:.25,spanGaps:true,pointRadius:3};})},options:{...base,plugins:{legend:{display:true,position:'bottom',labels:{boxWidth:12,boxHeight:12}}},scales:{x:{title:ax('Month'),ticks:{maxRotation:months.length>8?45:0}},y:{title:ax('BDT per '+rk)}}}});
+  /* monthly average rate: one product (with end badge) or every product (compare mode) */
+  const rk=kg?'kg':'MT', showRate=hasA&&hasQ;
+  const rates=nm=>months.map(mo=>{ const v=mo.rows.filter(d=>d.item===nm), q=sum(v,'qty'); return q?+(sum(v,'amt')/q).toFixed(2):null; });
+  $('puG5').classList.toggle('hidden',!showRate);
+  if(showRate){
+    const sel=$('puRsel'); sel.innerHTML=items.map(x=>`<option value="${esc(x.k)}">${esc(x.k)}</option>`).join('');
+    if(!items.some(x=>x.k===puRP)) puRP=items[0].k; sel.value=puRP; $('puCmp').checked=puCmp; sel.disabled=puCmp;
+    const drawRate=()=>{
+      const yT={beginAtZero:true,title:ax('Rate (BDT/'+rk+')'),ticks:{callback:v=>v>=1000?fmt(v/1000,0)+'K':fmt(v,0)}}, xA={title:ax('Month'),grid:{display:false},ticks:{maxRotation:months.length>10?45:0,autoSkip:true}};
+      if(puCmp){
+        mk('puC5',{type:'line',data:{labels:months.map(x=>mlab(x.k)),datasets:items.slice(0,6).map((x,i)=>({label:x.k,data:rates(x.k),borderColor:pcol(i),backgroundColor:pcol(i),tension:.3,spanGaps:true,pointRadius:3,borderWidth:2.5}))},
+          options:{...base,layout:{padding:{top:8}},plugins:{legend:{display:true,position:'bottom',labels:{usePointStyle:true,boxWidth:10}},tooltip:{callbacks:{label:c=>` ${c.dataset.label}: ${fmt(c.raw,2)} BDT/${rk}`}}},scales:{x:xA,y:yT}}});
+      } else {
+        const rs=rates(puRP); let lastI=-1; rs.forEach((v,i)=>{ if(v!=null) lastI=i; });
+        const endBadge={id:'puEnd',afterDatasetsDraw(ch){ if(lastI<0) return; const el=ch.getDatasetMeta(0).data[lastI]; if(!el) return; const t=fmt(rs[lastI],0)+' BDT/'+rk, c=ch.ctx;
+          c.save(); c.font='700 12.5px '+Chart.defaults.font.family; const w=c.measureText(t).width+22, h=26; let x=el.x-w/2; x=Math.max(ch.chartArea.left,Math.min(x,ch.width-w-2)); const y=Math.max(2,el.y-h-12);
+          rrp(c,x,y,w,h,8); c.fillStyle='#33552b'; c.fill(); c.fillStyle='#fff'; c.textAlign='center'; c.textBaseline='middle'; c.fillText(t,x+w/2,y+h/2+.5);
+          const cx=Math.max(x+10,Math.min(el.x,x+w-10)); c.beginPath(); c.moveTo(cx-6,y+h); c.lineTo(cx+6,y+h); c.lineTo(cx,y+h+6); c.closePath(); c.fillStyle='#33552b'; c.fill(); c.restore(); }};
+        mk('puC5',{type:'line',plugins:[endBadge],data:{labels:months.map(x=>mlab(x.k)),datasets:[{label:puRP,data:rs,borderColor:'#2f7d24',borderWidth:3,tension:.35,spanGaps:true,fill:true,
+            backgroundColor:c=>{ const a=c.chart.chartArea; if(!a) return 'rgba(111,176,74,.2)'; const g=c.chart.ctx.createLinearGradient(0,a.top,0,a.bottom); g.addColorStop(0,'rgba(111,176,74,.38)'); g.addColorStop(1,'rgba(111,176,74,0)'); return g; },
+            pointRadius:4,pointHoverRadius:6,pointBackgroundColor:'#fff',pointBorderColor:'#2f7d24',pointBorderWidth:2.5}]},
+          options:{...base,layout:{padding:{top:34,right:10}},plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>` ${c.dataset.label}: ${fmt(c.raw,2)} BDT/${rk}`}}},scales:{x:xA,y:yT}}});
+      }
+    };
+    sel.onchange=()=>{ puRP=sel.value; drawRate(); };
+    $('puCmp').onchange=e=>{ puCmp=e.target.checked; sel.disabled=puCmp; drawRate(); };
+    drawRate();
+  }
+  /* month-wise stacked by product (top products + Others), Weight / Value toggle, totals above bars */
+  const TOPN=items.length<=5?items.length:4, topI=items.slice(0,TOPN), restI=items.slice(TOPN), both=hasQ&&hasA;
+  $('puTog').classList.toggle('hidden',!both);
+  const drawStack=()=>{
+    const m3=both?puStk:(hasQ?'qty':'amt'), f=m3, dv=m3==='qty'?U:1, n3=months.length;
+    const val=(mo,pred)=>sum(mo.rows.filter(pred),f)/dv;
+    const ds=topI.map((x,i)=>({label:x.k,data:months.map(mo=>val(mo,d=>d.item===x.k)),backgroundColor:pcol(i),maxBarThickness:48}));
+    if(restI.length){ const rs=new Set(restI.map(x=>x.k)); ds.push({label:'Others',data:months.map(mo=>val(mo,d=>rs.has(d.item))),backgroundColor:OTH,maxBarThickness:48}); }
+    const totals=months.map(mo=>val(mo,()=>true)), tf=v=>m3==='qty'?(v>=1000?fmt(v/1000,1)+'K':fmt(v,0)):fmt(v/1e7,2)+'Cr';
+    const totLbl={id:'puTot',afterDatasetsDraw(ch){ const c=ch.ctx, ys=ch.scales.y; c.save(); c.font='700 '+(nw?10.5:12.5)+'px '+Chart.defaults.font.family; c.fillStyle=ink; c.textAlign='center'; c.textBaseline='bottom';
+      ch.getDatasetMeta(0).data.forEach((el,i)=>{ if(totals[i]) c.fillText(tf(totals[i]),el.x,ys.getPixelForValue(totals[i])-5); }); c.restore(); }};
+    $('puC3T').textContent=m3==='qty'?'Month-wise purchase weight (MT)':'Month-wise purchase value (BDT)';
+    $('puTq').classList.toggle('on',m3==='qty'); $('puTa').classList.toggle('on',m3==='amt');
+    mk('puC3',{type:'bar',plugins:[totLbl],data:{labels:months.map(x=>mlab(x.k)),datasets:ds},
+      options:{...base,layout:{padding:{top:22}},plugins:{legend:{display:true,position:'bottom',labels:{boxWidth:12,boxHeight:12,padding:16}},tooltip:{callbacks:{label:c=>` ${c.dataset.label}: ${m3==='qty'?fmt(c.raw,2)+' MT':money(c.raw)}`,afterBody:its=>'Total: '+(m3==='qty'?fmt(totals[its[0].dataIndex],2)+' MT':money(totals[its[0].dataIndex]))}}},
+        scales:{x:{stacked:true,title:ax('Month'),grid:{display:false},ticks:{maxRotation:n3>8?45:0}},y:{stacked:true,title:ax(m3==='qty'?'Weight (MT)':'Value (Crore BDT)'),ticks:{callback:v=>m3==='qty'?(v>=1000?fmt(v/1000,0)+'K':fmt(v,0)):fmt(v/1e7,0)+'Cr'}}}}});
+  };
+  $('puTq').onclick=()=>{ puStk='qty'; drawStack(); }; $('puTa').onclick=()=>{ puStk='amt'; drawStack(); };
+  drawStack();
   /* month x product table: MT + Value under each product, then Total MT + Total Value (no average rate: products differ) */
   const names=items.map(x=>x.k), sg='style="text-align:center"';
   const hd=`<thead><tr><th rowspan="2">Month</th>${names.map(n=>`<th class="g" colspan="2" ${sg}>${esc(n)}</th>`).join('')}<th class="g" colspan="2" ${sg}>Total</th></tr><tr>${names.concat(['Total']).map(()=>'<th class="n b">MT</th><th class="n">Value</th>').join('')}</tr></thead>`;
