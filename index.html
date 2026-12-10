@@ -762,6 +762,7 @@ header.top h1,.stickytop h1{font-variant-numeric:normal;font-feature-settings:"t
 .plk{display:flex;align-items:center;gap:14px;padding:14px 18px;border-radius:14px;background:var(--soft);border:1px solid var(--line)}
 .plk>i{flex:none;width:44px;height:44px;border-radius:50%;background:#33552b;color:#fff;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:700;font-size:20px}
 .plk>i svg{width:22px;height:22px}
+.plk:nth-child(1)>i{background:linear-gradient(145deg,#5aa9ff,#1d5fd6)}.plk:nth-child(2)>i{background:linear-gradient(145deg,#34d399,#0e9f6e)}.plk:nth-child(3)>i{background:linear-gradient(145deg,#a78bfa,#7c3aed)}
 .plk .l{font-size:13px;font-weight:600;color:var(--ink)} .plk .l small{font-weight:500;color:var(--muted)}
 .plk .v{font-size:24px;font-weight:700;letter-spacing:-.02em;line-height:1.2;margin-top:2px}
 @media (max-width:760px){.plkpis{grid-template-columns:1fr}}
@@ -2023,7 +2024,7 @@ function renderPL(){
   /* ---- upgraded P&L charts: gradient bars, value labels, best-month highlight + badge, margin pills ---- */
   const dark=matchMedia('(prefers-color-scheme:dark)').matches, ink=cs.getPropertyValue('--ink').trim(), surf=cs.getPropertyValue('--surface').trim();
   Chart.defaults.font.family=cs.getPropertyValue('--font');
-  const mm=v=>fmt(v/1e6,1)+'M', DG=dark?'#8fbf4f':'#33552b';
+  const mm=v=>fmt(v/1e6,1)+'M', DG=dark?'#a78bfa':'#7c3aed', GPc=dark?'#34d399':'#0e9f6e';
   const gv=k=>ms.map(l=>k==='cogs'?Math.abs(g(l,'cogs')||0):(g(l,k)||0));
   const rvA=gv('rev'), gpA=gv('gp'), cgA=gv('cogs');
   const mgA=ms.map((l,i)=>rvA[i]?gpA[i]/rvA[i]*100:null);
@@ -2032,37 +2033,37 @@ function renderPL(){
   const pick=(bi,hi,norm)=>c=>c.dataIndex===bi?hi:norm(c);
   const rr=(ctx,x,y,w,h,r)=>{ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); };
   const hiBand=bi=>({id:'plBand',beforeDatasetsDraw(ch){ if(bi<0) return; const ca=ch.chartArea, n=ms.length, w=(ca.right-ca.left)/n, x=ca.left+w*bi;
-    const c=ch.ctx; c.save(); rr(c,x+4,ca.top-6,w-8,ca.bottom-ca.top+6,10); c.fillStyle=dark?'rgba(143,191,79,.14)':'rgba(204,208,101,.28)'; c.fill(); c.restore(); }});
-  const badge=(bi,txt)=>({id:'plBadge',afterDatasetsDraw(ch){ if(bi<0) return; const ca=ch.chartArea, w=(ca.right-ca.left)/ms.length, cx=ca.left+w*(bi+.5), c=ch.ctx;
+    const c=ch.ctx; c.save(); rr(c,x+4,ca.top-6,w-8,ca.bottom-ca.top+6,10); c.fillStyle=dark?'rgba(250,204,21,.10)':'rgba(255,193,7,.16)'; c.fill(); c.restore(); }});
+  const badge=(bi,txt,col)=>({id:'plBadge',afterDatasetsDraw(ch){ if(bi<0) return; const ca=ch.chartArea, w=(ca.right-ca.left)/ms.length, cx=ca.left+w*(bi+.5), c=ch.ctx;
     c.save(); c.font='700 12px '+Chart.defaults.font.family; const tw=c.measureText(txt).width, bw=tw+26, bh=24; let x=cx-bw/2; x=Math.max(ca.left,Math.min(x,ca.right-bw)); const y=Math.max(2,ca.top-bh-10);
-    rr(c,x,y,bw,bh,12); c.fillStyle='#33552b'; c.fill(); c.fillStyle='#fff'; c.textAlign='center'; c.textBaseline='middle'; c.fillText('★ '+txt,x+bw/2,y+bh/2+.5);
-    c.beginPath(); c.moveTo(cx-6,y+bh); c.lineTo(cx+6,y+bh); c.lineTo(cx,y+bh+6); c.closePath(); c.fillStyle='#33552b'; c.fill(); c.restore(); }});
+    rr(c,x,y,bw,bh,12); c.fillStyle=col||'#33552b'; c.fill(); c.fillStyle='#fff'; c.textAlign='center'; c.textBaseline='middle'; c.fillText('★ '+txt,x+bw/2,y+bh/2+.5);
+    c.beginPath(); c.moveTo(cx-6,y+bh); c.lineTo(cx+6,y+bh); c.lineTo(cx,y+bh+6); c.closePath(); c.fillStyle=col||'#33552b'; c.fill(); c.restore(); }});
   const barVals=(fmtf,inside)=>({id:'plVals',afterDatasetsDraw(ch){ const c=ch.ctx; c.save(); c.font='700 '+(nw?10.5:ms.length>9?11.5:12.5)+'px '+Chart.defaults.font.family; c.textAlign='center';
     ch.data.datasets.forEach((ds,di)=>{ if(ds.type==='line'||ds.skipVals) return; ch.getDatasetMeta(di).data.forEach((el,i)=>{ const v=ds.data[i]; if(!v) return;
       if(inside){ c.fillStyle='#fff'; c.textBaseline='top'; c.fillText(fmtf(v),el.x,el.y+8); } else { c.fillStyle=ink; c.textBaseline='bottom'; c.fillText(fmtf(v),el.x,el.y-5); } }); }); c.restore(); }});
-  const pills=(di,fmtf,off)=>({id:'plPills'+di,afterDatasetsDraw(ch){ const c=ch.ctx, m=ch.getDatasetMeta(di); if(m.hidden) return; c.save(); c.font='700 '+(nw?10.5:12)+'px '+Chart.defaults.font.family; c.textAlign='center'; c.textBaseline='middle';
+  const pills=(di,fmtf,off,pal)=>({id:'plPills'+di,afterDatasetsDraw(ch){ const c=ch.ctx, m=ch.getDatasetMeta(di); if(m.hidden) return; c.save(); c.font='700 '+(nw?10.5:12)+'px '+Chart.defaults.font.family; c.textAlign='center'; c.textBaseline='middle';
     m.data.forEach((el,i)=>{ const v=ch.data.datasets[di].data[i]; if(v==null) return; const t=fmtf(v), w=c.measureText(t).width+14, h=20, x=el.x-w/2, y=el.y+off-h/2;
-      rr(c,x,y,w,h,8); c.fillStyle=dark?'#1b2821':'#eaf4d9'; c.fill(); c.lineWidth=1; c.strokeStyle=dark?'#3c5444':'#b9d08a'; c.stroke(); c.fillStyle=dark?'#e7eee9':'#1f3d1a'; c.fillText(t,el.x,y+h/2+.5); }); c.restore(); }});
+      rr(c,x,y,w,h,8); const P=pal||{bg:dark?'#2a2142':'#f1ebff',bd:dark?'#6d5bb5':'#c7b5ff',tx:dark?'#ede9fe':'#4c1d95'}; c.fillStyle=P.bg; c.fill(); c.lineWidth=1; c.strokeStyle=P.bd; c.stroke(); c.fillStyle=P.tx; c.fillText(t,el.x,y+h/2+.5); }); c.restore(); }});
   const pt={pointRadius:5,pointHoverRadius:7,pointBackgroundColor:'#fff',pointBorderColor:DG,pointBorderWidth:3};
   const bR={borderRadius:{topLeft:8,topRight:8},borderSkipped:false,maxBarThickness:nw?34:64};
   const bs=bestSales=>bestSales, bi1=best(rvA), bi2=best(gpA), bi3=best(rvA);
   const tipBase={backgroundColor:'#16231c',titleColor:'#fff',bodyColor:'#e7eee9',padding:12,cornerRadius:10,boxPadding:5,titleFont:{size:14,weight:'700'}};
   const lay={padding:{top:ms.length>1?38:20,right:4}};
   mk('plC2',{data:{labels:ms,datasets:[
-    {type:'bar',label:'Sales',data:rvA,...bR,backgroundColor:pick(bi1,'#2f7d24',grad('#4fa83a','#2d7a22'))},
-    {type:'bar',label:'COGS',data:cgA,...bR,backgroundColor:pick(bi1,'#e0a93a',grad('#f4cf7a','#e6b45a'))}]},
-    plugins:[hiBand(bi1),barVals(mm),badge(bi1,'Best Performance')],
+    {type:'bar',label:'Sales',data:rvA,...bR,backgroundColor:pick(bi1,'#1750b8',grad('#5aa9ff','#1d5fd6'))},
+    {type:'bar',label:'COGS',data:cgA,...bR,backgroundColor:pick(bi1,'#e8690b',grad('#ffc44d','#ff8a1f'))}]},
+    plugins:[hiBand(bi1),barVals(mm),badge(bi1,'Best Performance','#1d5fd6')],
     options:{...base,layout:lay,scales:{x:xs,y:{beginAtZero:true,title:axT('Amount (BDT million)'),ticks:{callback:lblM}}},plugins:{legend:{display:true,position:'top',labels:{usePointStyle:true,pointStyle:'circle',boxWidth:10}},tooltip:{...tipBase,callbacks:{label:c=>' '+c.dataset.label+': '+money(c.parsed.y),afterBody:its=>{ const i=its[0].dataIndex; return rvA[i]?'GP Margin: '+fmt(mgA[i],2)+'%':''; }}}}}});
   const gpMax=Math.max(1,...gpA), mgV=mgA.filter(v=>v!=null), mgLo=mgV.length?Math.min(...mgV):0, mgHi=mgV.length?Math.max(...mgV):1, mgSp=Math.max(mgHi-mgLo,0.5);
   mk('plC3',{data:{labels:ms,datasets:[
-    {type:'bar',label:'Gross Profit',data:gpA,...bR,backgroundColor:pick(bi2,'#3f8a2e',grad('#c9e68a','#a9d05e')),yAxisID:'y',order:2},
-    {type:'line',label:'Margin (%)',data:mgA,borderColor:DG,backgroundColor:DG,borderWidth:3,...pt,yAxisID:'y1',tension:.4,order:1}]},
-    plugins:[hiBand(bi2),barVals(mm),pills(1,v=>fmt(v,1)+'%',-20),badge(bi2,'Strong Growth')],
+    {type:'bar',label:'Gross Profit',data:gpA,...bR,backgroundColor:pick(bi2,'#0b8a52',grad('#6ee7b0','#12a769')),yAxisID:'y',order:2},
+    {type:'line',label:'Margin (%)',data:mgA,borderColor:DG,backgroundColor:DG,borderWidth:3,...pt,pointBorderColor:DG,yAxisID:'y1',tension:.4,order:1}]},
+    plugins:[hiBand(bi2),barVals(mm),pills(1,v=>fmt(v,1)+'%',-20),badge(bi2,'Strong Growth','#0e9f6e')],
     options:{...base,layout:lay,scales:{x:xs,y:{beginAtZero:true,suggestedMax:gpMax*1.7,title:axT('Gross profit (BDT million)'),ticks:{callback:lblM}},y1:{position:'right',min:mgLo-mgSp*1.7,max:mgHi+mgSp*0.35,title:axT('Gross margin (%)'),grid:{drawOnChartArea:false},ticks:{callback:v=>v<mgLo-mgSp*0.2?'':fmt(v,1)+'%'}}},plugins:{legend:{display:true,position:'top',labels:{usePointStyle:true,boxWidth:10}},tooltip:{...tipBase,callbacks:{label:c=>' '+c.dataset.label+': '+(c.dataset.yAxisID==='y1'?fmt(c.parsed.y,2)+'%':money(c.parsed.y))}}}}});
   mk('plC',{data:{labels:ms,datasets:[
-    {type:'bar',label:'Revenue',data:rvA,...bR,backgroundColor:pick(bi3,'#1f4d1a',grad('#7db84a','#3f7d2c')),yAxisID:'y',order:2},
-    {type:'line',label:'Gross Profit',data:gpA,borderColor:'#16331a',backgroundColor:'#16331a',borderWidth:3,...pt,yAxisID:'y1',tension:.4,order:1}]},
-    plugins:[hiBand(bi3),barVals(mm,true),pills(1,mm,22)],
+    {type:'bar',label:'Revenue',data:rvA,...bR,backgroundColor:pick(bi3,'#2b3fc2',grad('#7aa2ff','#3b55e0')),yAxisID:'y',order:2},
+    {type:'line',label:'Gross Profit',data:gpA,borderColor:GPc,backgroundColor:GPc,borderWidth:3.5,...pt,pointBorderColor:GPc,yAxisID:'y1',tension:.4,order:1}]},
+    plugins:[hiBand(bi3),barVals(mm,true),pills(1,mm,22,{bg:dark?'#10382c':'#e3f8ee',bd:dark?'#2f8f6a':'#8fdcb9',tx:dark?'#d1fae5':'#065f46'})],
     options:{...base,layout:{padding:{top:16,right:4}},scales:{x:xs,y:{beginAtZero:true,title:axT('Revenue (BDT million)'),ticks:{callback:lblM}},y1:{position:'right',beginAtZero:true,suggestedMax:gpMax*1.35,title:axT('Gross Profit (BDT million)'),grid:{drawOnChartArea:false},ticks:{callback:lblM}}},plugins:{legend:{display:true,position:'top',labels:{usePointStyle:true,boxWidth:10}},tooltip:{...tipBase,callbacks:{label:c=>' '+c.dataset.label+': '+mm(c.parsed.y),afterBody:its=>{ const i=its[0].dataIndex; return rvA[i]?'GP Margin: '+fmt(mgA[i],2)+'%':''; }}}}}});
   { const tR=rvA.reduce((s,v)=>s+v,0), tG=gpA.reduce((s,v)=>s+v,0), el=$('plKp');
     if(el) el.innerHTML=`<div class="plk"><i>${ic('cash')}</i><div><div class="l">Total Revenue <small>(BDT)</small></div><div class="v">${mm(tR)}</div></div></div>`
