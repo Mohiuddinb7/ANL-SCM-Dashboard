@@ -853,6 +853,11 @@ header.top h1,.stickytop h1{font-variant-numeric:normal;font-feature-settings:"t
 .pshare .bar em{display:block;height:100%;border-radius:3px}
 
 .plkcards.four .plkc:not(.share){align-items:center}
+
+.plkc .tpn{font-size:17px;line-height:1.25;overflow-wrap:anywhere}
+.plkc .tpp{color:#2f7d24;font-size:15px}
+.plkc .seg{display:flex;gap:2px;height:8px;margin-top:9px;border-radius:5px;overflow:hidden}
+.plkc .seg i{display:block;min-width:2px}
 </style>
 </head>
 <body>
@@ -2207,16 +2212,16 @@ function renderPurch(nrows){
   const PUC=['#2f7d24','#9ccc65','#f4c542','#f08a24','#4a9fd8','#8e7cc3','#2f8f83','#b5432f','#c06c9a','#a1887f'], OTH='#9aa5b1', pcol=i=>PUC[i%PUC.length];
   const colOf=nm=>pcol(Math.max(0,order.indexOf(nm)));
   { const kc=(cls,icon,t,v,s1)=>`<div class="plkc ${cls}"><i class="ico">${icon}</i><div class="mid"><div class="t">${t}</div><div class="v">${v}</div><div class="s">${s1}</div></div></div>`;
-    /* product share by MT for the selected period (top 5 + Others when there are many products) */
-    let shareHtml='<div class="s">no quantity in sheet</div>';
-    if(hasQ){ const arr=[...items].sort((a,b)=>b.qty-a.qty), tqU=tq/U||1, MAXR=6;
-      const rows=(arr.length>MAXR?arr.slice(0,MAXR-1).map(x=>({k:x.k,q:x.qty,c:colOf(x.k)})).concat([{k:'Others',q:arr.slice(MAXR-1).reduce((t,x)=>t+x.qty,0),c:OTH}]):arr.map(x=>({k:x.k,q:x.qty,c:colOf(x.k)})));
-      shareHtml='<ul class="pshare">'+rows.map(r=>{ const pc=r.q/tqU*100; return `<li title="${esc(r.k)}: ${fmt(r.q,2)} MT"><i style="background:${r.c}"></i><span class="nm">${esc(r.k)}</span><b>${pc>0&&pc<0.1?'&lt;0.1':fmt(pc,1)}%</b><span class="bar"><em style="width:${Math.max(2,pc)}%;background:${r.c}"></em></span></li>`; }).join('')+'</ul>'; }
+    /* Top product by MT for the selected period, with a segmented bar of every product's share */
+    let topHtml='<div class="s">no quantity in sheet</div>';
+    if(hasQ){ const arr=[...items].sort((a,b)=>b.qty-a.qty), tqU=tq/U||1, t0=arr[0], pc0=t0.qty/tqU*100;
+      topHtml=`<div class="v tpn">${esc(t0.k)}</div><div class="s"><b class="tpp">${fmt(pc0,1)}%</b> of MT &middot; ${fmt(t0.qty,2)} MT</div>`
+        +'<div class="seg" role="img" aria-label="Product share by MT">'+arr.map(x=>{ const pc=x.qty/tqU*100; return `<i style="flex:${Math.max(pc,0.8)} 1 0;background:${colOf(x.k)}" title="${esc(x.k)}: ${fmt(pc,1)}%"></i>`; }).join('')+'</div>'; }
     $('puK').innerHTML=
       kc('c1',ic('scale'),'Total Purchase Weight',hasQ?fmt(tq/U,2)+' MT':'–',hasQ?fmt(tq,0)+(kg?' kg':' MT'):'no quantity in sheet')
      +kc('c2',ic('cash'),'Total Purchase Value',hasA?kfull(money(ta)):'–',hasA?'BDT '+fmt(ta):'no amount in sheet')
      +kc('c1',ic('users'),'Active Suppliers',parties||'–','Suppliers Used')
-     +`<div class="plkc c4 share"><i class="ico">${ic('pie')}</i><div class="mid"><div class="t">Product Share (% of MT)</div>${shareHtml}</div></div>`; }
+     +`<div class="plkc c4"><i class="ico">${ic('pie')}</i><div class="mid"><div class="t">Top Product (by MT)</div>${topHtml}</div></div>`; }
   /* chart defaults (same as supply) */
   const cs=getComputedStyle(document.documentElement);
   Chart.defaults.color=cs.getPropertyValue('--muted').trim(); Chart.defaults.borderColor=cs.getPropertyValue('--line').trim();
