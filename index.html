@@ -884,6 +884,14 @@ header.top h1,.stickytop h1{font-variant-numeric:normal;font-feature-settings:"t
 .plkcards.four .plkc .tpp{font-size:inherit;font-weight:700}
 .plkcards.four .plkc .seg{margin-top:9px;height:8px}
 .plkc .v .u{font-size:.52em;font-weight:600;letter-spacing:0;margin-left:2px}
+/* Top Product card: show the whole product name (wraps to 2 lines inside the same row height instead of being cut with ...) */
+.plkcards.four .plkc .v.tpn{font-size:15px;line-height:15px;height:30px;white-space:normal;overflow:hidden;text-overflow:clip;overflow-wrap:anywhere;display:flex;align-items:center}
+.plkcards.four .plkc .v.tpn+.s{margin-top:4px}
+
+/* Top customers / Supplier-wise charts: title on line 1, the total on its own line 2 in a separate colour */
+.plcard h2:has(#c4tot),.plcard h2:has(#puc4tot){flex-wrap:wrap;row-gap:3px}
+.plcard h2 #c4T,.plcard h2 #puC4T{flex:1 1 0;min-width:0}
+.plcard h2 #c4tot,.plcard h2 #puc4tot{order:10;flex:0 0 100%;margin:0 0 0 46px;color:#ffe08a!important;font-size:13.5px;font-weight:700;white-space:normal}
 
 /* ---- Month-wise purchase summary: only the Month column (not the MT cell under the first product) sticks on horizontal scroll ---- */
 .pm th:first-child,.pm td:first-child{position:static;z-index:auto;border-right:0}
