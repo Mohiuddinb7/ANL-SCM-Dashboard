@@ -870,14 +870,20 @@ header.top h1,.stickytop h1{font-variant-numeric:normal;font-feature-settings:"t
 .plcard .gran button[aria-pressed=true]{background:#fff;color:#33552b}
 #poTable thead th,#dataTable thead th{background:#33552b;color:#fff;border-color:rgba(255,255,255,.22)}
 
-/* ---- Top 4 KPI cards (Truck-wise supply + Procurement): same 3 text rows, same font, same height on every card ---- */
-.plkcards.four .plkc{align-items:flex-start;min-height:104px}
-.plkcards.four .plkc .t{font-size:13px;line-height:18px;height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.plkcards.four .plkc .v,.plkcards.four .plkc .v.tpn{font-size:clamp(15px,1.55vw,19px);line-height:26px;height:26px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal}
-.plkcards.four .plkc .s{font-size:12px;line-height:17px;min-height:34px;margin-top:4px}
-.plkcards.four .plkc .v.tpn+.s{min-height:17px}
+#c3Tog{margin-left:auto}#c3Tog+.gran{margin-left:10px}
+.plcard h2:has(#c3Tog){flex-wrap:wrap;row-gap:8px}
+/* ---- Top 4 KPI cards (Truck-wise supply + Procurement): exactly the Profit & Loss card size, icon on top-left, 3 text rows of equal height ---- */
+.plkcards.four{gap:16px}
+.plkcards.four .plkc,.plkcards.four .plkc:not(.share){padding:18px 18px 16px;gap:14px;align-items:flex-start;container-type:inline-size}
+.plkcards.four .plkc .ico{width:52px;height:52px}
+.plkcards.four .plkc .ico svg{width:26px;height:26px}
+.plkcards.four .plkc .t{font-size:13.5px;line-height:20px;height:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.plkcards.four .plkc .v,.plkcards.four .plkc .v.tpn{font-size:clamp(16px,calc((100cqw - 66px)/8.6),25px);line-height:30px;height:30px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal}
+.plkcards.four .plkc .s{font-size:12.5px;line-height:17.5px;min-height:35px;margin-top:4px}
+.plkcards.four .plkc .v.tpn+.s{min-height:17.5px}
 .plkcards.four .plkc .tpp{font-size:inherit;font-weight:700}
 .plkcards.four .plkc .seg{margin-top:9px;height:8px}
+.plkc .v .u{font-size:.52em;font-weight:600;letter-spacing:0;margin-left:2px}
 
 /* ---- Month-wise purchase summary: only the Month column (not the MT cell under the first product) sticks on horizontal scroll ---- */
 .pm th:first-child,.pm td:first-child{position:static;z-index:auto;border-right:0}
@@ -1013,7 +1019,7 @@ header.top h1,.stickytop h1{font-variant-numeric:normal;font-feature-settings:"t
     <div class="panel card plcard"><h2><span class="pli"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M7 21h10M5 7h14"/><path d="M5 7l-3 7a3.5 3.5 0 007 0zM19 7l-3 7a3.5 3.5 0 007 0z"/></svg></span>Product-wise supply weight (MT)<span class="ctot" id="c2tot"></span></h2><div class="chart"><canvas id="c2"></canvas></div></div>
     <div class="panel card plcard"><h2><span class="pli"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 00-3-3.9M16 3.1a4 4 0 010 7.8"/></svg></span><span id="c4T">Top customers by sales value</span><span class="ctot" id="c4tot"></span><span class="putog" id="custTog" role="group" aria-label="Customer chart"><button id="custV" class="on" type="button">Value (BDT)</button><button id="custM" type="button">Weight (MT)</button></span></h2><div class="chart tall"><canvas id="c4"></canvas></div></div>
     <div class="panel card plcard" id="rtG"><h2><span class="pli"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg></span>Average Rate By Product</h2><div class="putools"><label>Select Product<select id="rtSel"></select></label><label class="cmp"><input type="checkbox" id="rtCmp"><span class="sw"></span>Compare Mode</label></div><div class="chart tall"><canvas id="c6"></canvas></div></div>
-    <div class="panel card plcard full"><h2><span class="pli"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V11M10 20V4M16 20v-6M22 20H2"/></svg></span><span id="c3title">Daily Supply Weight (MT)</span><span class="gran" id="gran" role="group" aria-label="Chart grouping"><button data-g="auto" aria-pressed="true">Auto</button><button data-g="day" aria-pressed="false">Daily</button><button data-g="week" aria-pressed="false">Weekly</button><button data-g="month" aria-pressed="false">Monthly</button></span></h2><div class="chart"><canvas id="c3"></canvas></div></div>
+    <div class="panel card plcard full"><h2><span class="pli"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V11M10 20V4M16 20v-6M22 20H2"/></svg></span><span id="c3title">Daily Supply Weight (MT)</span><span class="putog" id="c3Tog" role="group" aria-label="Chart metric"><button id="c3W" class="on" type="button">Weight (MT)</button><button id="c3V" type="button">Value (BDT)</button></span><span class="gran" id="gran" role="group" aria-label="Chart grouping"><button data-g="auto" aria-pressed="true">Auto</button><button data-g="day" aria-pressed="false">Daily</button><button data-g="week" aria-pressed="false">Weekly</button><button data-g="month" aria-pressed="false">Monthly</button></span></h2><div class="chart"><canvas id="c3"></canvas></div></div>
     <div class="panel full">
       <div class="tbar puband"><h2>PO-wise summary</h2><span class="sub">Grouped by PO, customer and product</span></div>
       <div class="scroll"><table id="poTable"></table></div>
@@ -1084,6 +1090,7 @@ const DEFAULT_TABS = genTabs();
 /* ---------- Helpers ---------- */
 const $ = id => document.getElementById(id);
 const fmt = (n,d=0) => Number(n).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const kv = v => String(v).replace(/ (Crore|Metric Ton|Lakh|Cr|MT)$/,' <small class="u">$1</small>');
 const kfull = v => String(v).replace(/ Cr$/,' Crore').replace(/ MT$/,' Metric Ton');   /* full forms for the big KPI numbers */
 const money = n => n>=1e7 ? 'BDT '+fmt(n/1e7,2)+' Cr' : n>=1e5 ? 'BDT '+fmt(n/1e5,2)+' Lakh' : 'BDT '+fmt(n);
 const mt = kg => fmt(kg/1000,2)+' MT';
@@ -1384,7 +1391,7 @@ function renderKpis(){
   const list=(key,f)=>'<ul class="plist">'+[...items].sort((a,b)=>b[key]-a[key]).map(x=>`<li><span><i class="dot" style="background:${colorFor(x.k,order.indexOf(x.k))}"></i>${esc(x.k)}</span><b>${f(x[key])}</b></li>`).join('')+`<li class="tot"><span>Total</span><b>${f(items.reduce((a,x)=>a+x[key],0))}</b></li></ul>`;
   const uCust=new Set(VIEW.map(d=>d.cust).filter(c=>c&&c!=='(blank)')).size;
   const uTruck=new Set(VIEW.map(d=>String(d.truck||'').toUpperCase().replace(/\s+/g,'')).filter(Boolean)).size;
-  const kc=(cls,icon,t,v,s1)=>`<div class="plkc ${cls}"><i class="ico">${icon}</i><div class="mid"><div class="t">${t}</div><div class="v">${v}</div><div class="s">${s1}</div></div></div>`;
+  const kc=(cls,icon,t,v,s1)=>`<div class="plkc ${cls}"><i class="ico">${icon}</i><div class="mid"><div class="t">${t}</div><div class="v">${kv(v)}</div><div class="s">${s1}</div></div></div>`;
   $('kpis').innerHTML =
       kc('c1',ic('scale'),'Total Supply Weight',kfull(mt(sw)),fmt(sw,0)+' kg')
      +kc('c2',ic('cash'),'Total Sales Value',kfull(money(sales)),'BDT '+fmt(sales))
@@ -1394,8 +1401,8 @@ function renderKpis(){
 const PAL = ['#33552b','#658b2e','#ccd065','#8aa63a','#a9b83a','#4d7a3a','#9aa58f','#b5432f'];
 /* Product colours taken from the product photos: soybean meal (pale olive-yellow), broken rice (golden), DORB pellets (tan-brown) */
 const PROD_COLORS=[   /* order matters: most specific names first. Every product has its own hue so no two can be mixed up */
-  [/extrud/i,'#8E6BBF'],                                   /* Extruded Soybean  - purple */
-  [/(soy|soya).*(\blc\b|l\/c|\(lc\)|import|usa)|(\blc\b|l\/c|usa).*(soy|soya)/i,'#7A4A22'],   /* Raw Soybean Seed (LC) - dark brown */
+  [/extrud/i,'#8A4FE0'],                                   /* Extruded Soybean  - vivid violet */
+  [/(soy|soya).*(\blc\b|l\/c|\(lc\)|import|usa)|(\blc\b|l\/c|usa).*(soy|soya)/i,'#D6455D'],   /* Raw Soybean Seed (LC) - crimson */
   [/soy|soya/i,'#F28E2B'],                                 /* Raw Soybean Seed (Local) - orange */
   [/boil/i,'#6FA03C'],                                     /* Rice Polish (Boiled) - green */
   [/polish/i,'#D4879C'],                                   /* Rice Polish - dusty pink */
@@ -1417,7 +1424,7 @@ const ic=n=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-w
 const BAR_PAL=['#2e7d4f','#d49a1f','#3b7ea1','#b5432f','#7a8f3a','#6b5b95','#2f8f83','#c06c9a','#d9822b','#8a8f98'];
 const barColor=i=>i<BAR_PAL.length?BAR_PAL[i]:`hsl(${Math.round(i*137.5)%360} 48% 46%)`;
 const GPAL=['#2f7d24','#9ccc65','#f4c542','#f08a24','#4a9fd8','#8e7cc3','#2f8f83','#b5432f','#c06c9a','#a1887f'], gcol=i=>GPAL[i%GPAL.length];
-const FALLC=['#C0392B','#2FA39A','#8A8F98','#B5C22B','#E056A0','#5B5EA6'];
+const FALLC=['#17A398','#8A8F98','#B5C22B','#E056A0','#5B5EA6','#7A4A22'];
 const colorFor=(name,i)=>{const m=PROD_COLORS.find(([r])=>r.test(name));if(m)return m[1];let h=0;String(name||'').split('').forEach(ch=>{h=(h*31+ch.charCodeAt(0))>>>0;});return FALLC[h%FALLC.length];};   /* known products: fixed colour; others: stable colour from the name (same on every chart/page) */
 const hexA=(h,a)=>{const n=parseInt(h.slice(1),16);return 'rgba('+(n>>16)+','+((n>>8)&255)+','+(n&255)+','+a+')';};
 function group(arr,keyFn){ const m=new Map(); arr.forEach(d=>{const k=keyFn(d); if(!m.has(k))m.set(k,[]); m.get(k).push(d);}); return m; }
@@ -1427,7 +1434,10 @@ function mk(id,cfg){
   charts[id]=new Chart($(id),cfg);
 }
 let RTP='', RTC=false;      /* Supply: selected product / compare mode for the monthly average rate chart */
+let C3M='w';      /* Supply time chart: 'w' = weight (MT), 'v' = sales value (BDT) */
 let CUSTM='v', CUSTDRAW=null;      /* customer chart mode: 'v' = sales value (BDT), 'm' = supply weight (MT) */
+$('c3W').onclick=()=>{ C3M='w'; renderCharts(); };
+$('c3V').onclick=()=>{ C3M='v'; renderCharts(); };
 $('custV').onclick=()=>{ CUSTM='v'; if(CUSTDRAW) CUSTDRAW(); };
 $('custM').onclick=()=>{ CUSTM='m'; if(CUSTDRAW) CUSTDRAW(); };
 function renderCharts(){
@@ -1488,19 +1498,20 @@ function renderCharts(){
     const w=+k.slice(-1), dim=new Date(y,m,0).getDate();
     return (w*7+1)+'–'+(w===3?dim:w*7+7)+' '+MONN[m-1]+yy(k);};
   const groups=[...group(dated,keyOf)].sort((a,b)=>a[0]<b[0]?-1:1);
-  $('c3title').textContent={day:'Daily',week:'Weekly',month:'Monthly'}[eff]+' Supply Weight (MT)';
-  const vals=groups.map(g=>sum(g[1],'sw')/1000), peak=vals.indexOf(Math.max(...vals)), n=groups.length;
+  const c3v=C3M==='v'; $('c3W').classList.toggle('on',!c3v); $('c3V').classList.toggle('on',c3v);
+  $('c3title').textContent={day:'Daily',week:'Weekly',month:'Monthly'}[eff]+(c3v?' Sales Value (BDT)':' Supply Weight (MT)');
+  const vals=groups.map(g=>c3v?sum(g[1],'sales'):sum(g[1],'sw')/1000), peak=vals.indexOf(Math.max(...vals)), n=groups.length;
   const narrow=innerWidth<560, rot=n<=(narrow?5:8)?0:n<=(narrow?12:24)?45:90;
   const axT=t=>({display:true,text:t,color:cs.getPropertyValue('--muted').trim(),font:{size:narrow?11:12.5,weight:'600'},padding:6});
-  const sGrp=byItem.map(x=>({k:x.k,col:colorFor(x.k,0),data:groups.map(g=>+(sum(g[1].filter(d=>d.item===x.k),'sw')/1000).toFixed(2))}));
-  const showTot=n<=24&&rot<90, totFmt=v=>v>=1000?fmt(v/1000,1)+'K':fmt(v,1);
+  const sGrp=byItem.map(x=>({k:x.k,col:colorFor(x.k,0),data:groups.map(g=>{ const r=g[1].filter(d=>d.item===x.k); return c3v?+sum(r,'sales').toFixed(0):+(sum(r,'sw')/1000).toFixed(2); })}));
+  const showTot=n<=24&&rot<90, totFmt=v=>c3v?(v>=1e7?fmt(v/1e7,2)+' Cr':v>=1e5?fmt(v/1e5,1)+' L':fmt(v,0)):(v>=1000?fmt(v/1000,1)+'K':fmt(v,1));
   const totLbl3={id:'c3Tot',afterDatasetsDraw(ch){ if(!showTot) return; const c=ch.ctx, ys=ch.scales.y; c.save(); c.font='700 '+(narrow?10.5:12.5)+'px '+Chart.defaults.font.family; c.fillStyle=ink; c.textAlign='center'; c.textBaseline='bottom';
     ch.getDatasetMeta(0).data.forEach((el,i)=>{ if(vals[i]) c.fillText(totFmt(vals[i]),el.x,ys.getPixelForValue(vals[i])-5); }); c.restore(); }};
   mk('c3',{type:'bar',plugins:[totLbl3],data:{labels:groups.map(g=>labelOf(g[0])),datasets:sGrp.map(x=>({label:x.k,data:x.data,backgroundColor:x.col,maxBarThickness:72}))},
     options:{...base,layout:{padding:{top:22}},
-      plugins:{legend:{display:true,position:'bottom',labels:{boxWidth:12,boxHeight:12,padding:16}},tooltip:{callbacks:{label:c=>' '+c.dataset.label+': '+fmt(c.raw,2)+' MT',afterBody:its=>'Total: '+fmt(vals[its[0].dataIndex],2)+' MT · '+groups[its[0].dataIndex][1].length+' deliveries'}}},
+      plugins:{legend:{display:true,position:'bottom',labels:{boxWidth:12,boxHeight:12,padding:16}},tooltip:{callbacks:{label:c=>' '+c.dataset.label+': '+(c3v?money(c.raw):fmt(c.raw,2)+' MT'),afterBody:its=>'Total: '+(c3v?money(vals[its[0].dataIndex]):fmt(vals[its[0].dataIndex],2)+' MT')+' · '+groups[its[0].dataIndex][1].length+' deliveries'}}},
       scales:{x:{stacked:true,title:axT({day:'Date',week:'Week',month:'Month'}[eff]),grid:{display:false},ticks:{minRotation:rot,maxRotation:rot,autoSkip:true,maxTicksLimit:rot===90?40:24,font:{size:n>24?10:narrow?10.5:12}}},
-              y:{stacked:true,title:axT('Metric Ton (MT)'),grid:{color:dark?'#2a3830':'#CBD5E1'}}}}});
+              y:{stacked:true,title:axT(c3v?'Sales Value (BDT)':'Metric Ton (MT)'),grid:{color:dark?'#2a3830':'#CBD5E1'},ticks:{callback:v=>c3v?(v>=1e7?fmt(v/1e7,Number.isInteger(v/1e7)?0:1)+' Cr':v>=1e5?fmt(v/1e5,Number.isInteger(v/1e5)?0:1)+' L':v):fmt(v,0)}}}}});
 
   /* Top customers: ONE panel, two options - Value (BDT) / Weight (MT). Top 8, each with its % of the total. */
   const SUPN=8, totS=sum(VIEW,'sales'), totW=sum(VIEW,'sw')/1000, pc1=(v,t)=>(t>0?fmt(v/t*100,1):'0.0')+'%';
@@ -1943,7 +1954,7 @@ function renderPL(){
       let d='M'+P[0][0].toFixed(1)+','+P[0][1].toFixed(1); for(let k=1;k<P.length;k++){ const mx2=((P[k-1][0]+P[k][0])/2).toFixed(1); d+=' C'+mx2+','+P[k-1][1].toFixed(1)+' '+mx2+','+P[k][1].toFixed(1)+' '+P[k][0].toFixed(1)+','+P[k][1].toFixed(1); }
       return `<svg class="spk" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".35"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs><path d="${d} L${W},${H} L0,${H} Z" fill="url(#${id})"/><path d="${d}" fill="none" stroke="${col}" stroke-width="2" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>`; };
     const tr=(a,pp)=>{ if(a.length<2) return ''; const x=a[a.length-1], y=a[a.length-2]; const ch=pp?x-y:(y?(x-y)/Math.abs(y)*100:null); if(ch==null||!isFinite(ch)) return ''; const up=ch>=0; return `<div class="tr ${up?'up':'dn'}">${up?'▲':'▼'} ${f2(Math.abs(ch))}${pp?' pt':'%'} <span>vs prev month</span></div>`; };
-    const card=(cls,icon,t,v,s1,a,pp,col,id)=>`<div class="plkc ${cls}"><i class="ico">${icon}</i><div class="mid"><div class="t">${t}</div><div class="v">${kfull(v)}</div><div class="s">${s1}</div></div></div>`;
+    const card=(cls,icon,t,v,s1,a,pp,col,id)=>`<div class="plkc ${cls}"><i class="ico">${icon}</i><div class="mid"><div class="t">${t}</div><div class="v">${kv(kfull(v))}</div><div class="s">${s1}</div></div></div>`;
     const SV=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
     $('plK').innerHTML=
       card('c1',SV('<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>'),'Total Sales Value',money(rev),'BDT '+fmt(rev)+'<br>Against '+f2(vq)+' MT Supply',sA,0,'#4fa83a','plsp1')
@@ -2285,7 +2296,7 @@ function renderPurch(nrows){
   const list=(k,f)=>'<ul class="plist">'+[...items].sort((a,b)=>b[k]-a[k]).map(x=>`<li><span><i class="dot" style="background:${colorFor(x.k,order.indexOf(x.k))}"></i>${esc(x.k)}</span><b>${f(x[k])}</b></li>`).join('')+`<li class="tot"><span>Total</span><b>${f(items.reduce((s,x)=>s+x[k],0))}</b></li></ul>`;
   const PUC=['#2f7d24','#9ccc65','#f4c542','#f08a24','#4a9fd8','#8e7cc3','#2f8f83','#b5432f','#c06c9a','#a1887f'], OTH='#9aa5b1', pcol=i=>PUC[i%PUC.length];
   const colOf=nm=>colorFor(nm,Math.max(0,order.indexOf(nm)));
-  { const kc=(cls,icon,t,v,s1)=>`<div class="plkc ${cls}"><i class="ico">${icon}</i><div class="mid"><div class="t">${t}</div><div class="v">${v}</div><div class="s">${s1}</div></div></div>`;
+  { const kc=(cls,icon,t,v,s1)=>`<div class="plkc ${cls}"><i class="ico">${icon}</i><div class="mid"><div class="t">${t}</div><div class="v">${kv(v)}</div><div class="s">${s1}</div></div></div>`;
     /* Top product by MT for the selected period, with a segmented bar of every product's share */
     let topHtml='<div class="s">no quantity in sheet</div>';
     if(hasQ){ const arr=[...items].sort((a,b)=>b.qty-a.qty), tqU=tq/U||1, t0=arr[0], pc0=t0.qty/tqU*100;
