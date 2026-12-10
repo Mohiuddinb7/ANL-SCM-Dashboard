@@ -869,6 +869,26 @@ header.top h1,.stickytop h1{font-variant-numeric:normal;font-feature-settings:"t
 .plcard .gran button{height:30px;padding:0 14px;border-radius:999px;color:#fff;font-weight:600}
 .plcard .gran button[aria-pressed=true]{background:#fff;color:#33552b}
 #poTable thead th,#dataTable thead th{background:#33552b;color:#fff;border-color:rgba(255,255,255,.22)}
+
+/* ---- Top 4 KPI cards (Truck-wise supply + Procurement): same 3 text rows, same font, same height on every card ---- */
+.plkcards.four .plkc{align-items:flex-start;min-height:104px}
+.plkcards.four .plkc .t{font-size:13px;line-height:18px;height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.plkcards.four .plkc .v,.plkcards.four .plkc .v.tpn{font-size:clamp(15px,1.55vw,19px);line-height:26px;height:26px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal}
+.plkcards.four .plkc .s{font-size:12px;line-height:17px;min-height:34px;margin-top:4px}
+.plkcards.four .plkc .v.tpn+.s{min-height:17px}
+.plkcards.four .plkc .tpp{font-size:inherit;font-weight:700}
+.plkcards.four .plkc .seg{margin-top:9px;height:8px}
+
+/* ---- Month-wise purchase summary: only the Month column (not the MT cell under the first product) sticks on horizontal scroll ---- */
+.pm th:first-child,.pm td:first-child{position:static;z-index:auto;border-right:0}
+.pm tbody td:first-child,.pm tfoot td:first-child,.pm thead tr:first-child th:first-child{position:sticky;left:0;border-right:1px solid var(--line);min-width:104px}
+.pm tbody td:first-child{z-index:2;background:var(--surface)}
+.pm tfoot td:first-child{z-index:5;background:var(--soft)}
+.pm thead tr:first-child th:first-child{z-index:6}
+.pm thead tr:nth-child(2) th:first-child{position:sticky;top:var(--pmh,40px);left:auto;z-index:1}
+.pm thead th{box-shadow:inset 0 -1px 0 rgba(255,255,255,.22)}
+.pm th.g{text-align:center}
+.pm td.n,.pm th.n{text-align:right}
 </style>
 </head>
 <body>
@@ -991,9 +1011,9 @@ header.top h1,.stickytop h1{font-variant-numeric:normal;font-feature-settings:"t
   <section id="dash" class="grid">
     <div class="panel card plcard"><h2><span class="pli"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12A9 9 0 1 1 12 3v9z"/><path d="M15.5 3.6A9 9 0 0 1 20.4 8.5H15.5z"/></svg></span>Product-wise sales value (%)<span class="ctot" id="c1tot"></span></h2><div class="piewrap"><div class="chart"><canvas id="c1"></canvas></div><ul class="pieleg" id="c1leg"></ul></div></div>
     <div class="panel card plcard"><h2><span class="pli"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M7 21h10M5 7h14"/><path d="M5 7l-3 7a3.5 3.5 0 007 0zM19 7l-3 7a3.5 3.5 0 007 0z"/></svg></span>Product-wise supply weight (MT)<span class="ctot" id="c2tot"></span></h2><div class="chart"><canvas id="c2"></canvas></div></div>
-    <div class="panel card plcard full"><h2><span class="pli"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V11M10 20V4M16 20v-6M22 20H2"/></svg></span><span id="c3title">Daily Supply Weight (MT)</span><span class="gran" id="gran" role="group" aria-label="Chart grouping"><button data-g="auto" aria-pressed="true">Auto</button><button data-g="day" aria-pressed="false">Daily</button><button data-g="week" aria-pressed="false">Weekly</button><button data-g="month" aria-pressed="false">Monthly</button></span></h2><div class="chart"><canvas id="c3"></canvas></div></div>
     <div class="panel card plcard"><h2><span class="pli"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 00-3-3.9M16 3.1a4 4 0 010 7.8"/></svg></span><span id="c4T">Top customers by sales value</span><span class="ctot" id="c4tot"></span><span class="putog" id="custTog" role="group" aria-label="Customer chart"><button id="custV" class="on" type="button">Value (BDT)</button><button id="custM" type="button">Weight (MT)</button></span></h2><div class="chart tall"><canvas id="c4"></canvas></div></div>
-    <div class="panel card plcard" id="rtG"><h2><span class="pli"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg></span>Monthly average rate by product</h2><div class="putools"><label>Select Product<select id="rtSel"></select></label><label class="cmp"><input type="checkbox" id="rtCmp"><span class="sw"></span>Compare Mode</label></div><div class="chart tall"><canvas id="c6"></canvas></div></div>
+    <div class="panel card plcard" id="rtG"><h2><span class="pli"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg></span>Average Rate By Product</h2><div class="putools"><label>Select Product<select id="rtSel"></select></label><label class="cmp"><input type="checkbox" id="rtCmp"><span class="sw"></span>Compare Mode</label></div><div class="chart tall"><canvas id="c6"></canvas></div></div>
+    <div class="panel card plcard full"><h2><span class="pli"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V11M10 20V4M16 20v-6M22 20H2"/></svg></span><span id="c3title">Daily Supply Weight (MT)</span><span class="gran" id="gran" role="group" aria-label="Chart grouping"><button data-g="auto" aria-pressed="true">Auto</button><button data-g="day" aria-pressed="false">Daily</button><button data-g="week" aria-pressed="false">Weekly</button><button data-g="month" aria-pressed="false">Monthly</button></span></h2><div class="chart"><canvas id="c3"></canvas></div></div>
     <div class="panel full">
       <div class="tbar puband"><h2>PO-wise summary</h2><span class="sub">Grouped by PO, customer and product</span></div>
       <div class="scroll"><table id="poTable"></table></div>
@@ -1389,7 +1409,9 @@ const ic=n=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-w
 const BAR_PAL=['#2e7d4f','#d49a1f','#3b7ea1','#b5432f','#7a8f3a','#6b5b95','#2f8f83','#c06c9a','#d9822b','#8a8f98'];
 const barColor=i=>i<BAR_PAL.length?BAR_PAL[i]:`hsl(${Math.round(i*137.5)%360} 48% 46%)`;
 const GPAL=['#2f7d24','#9ccc65','#f4c542','#f08a24','#4a9fd8','#8e7cc3','#2f8f83','#b5432f','#c06c9a','#a1887f'], gcol=i=>GPAL[i%GPAL.length];
-const colorFor=(name,i)=>{const m=PROD_COLORS.find(([r])=>r.test(name));return m?m[1]:PAL[i%PAL.length];};
+const FALLC=['#4a9fd8','#8e7cc3','#2f8f83','#b5432f','#c06c9a','#6bb04a','#a1887f','#d9822b'];
+const colorFor=(name,i)=>{const m=PROD_COLORS.find(([r])=>r.test(name));if(m)return m[1];let h=0;String(name||'').split('').forEach(ch=>{h=(h*31+ch.charCodeAt(0))>>>0;});return FALLC[h%FALLC.length];};   /* known products: fixed colour; others: stable colour from the name (same on every chart/page) */
+const hexA=(h,a)=>{const n=parseInt(h.slice(1),16);return 'rgba('+(n>>16)+','+((n>>8)&255)+','+(n&255)+','+a+')';};
 function group(arr,keyFn){ const m=new Map(); arr.forEach(d=>{const k=keyFn(d); if(!m.has(k))m.set(k,[]); m.get(k).push(d);}); return m; }
 function mk(id,cfg){
   if(charts[id]) charts[id].destroy();
@@ -1422,7 +1444,7 @@ function renderCharts(){
         ctx.textBaseline='middle'; ctx.fillText(fmt(p,2)+'%',pos.x,pos.y);
       } else { ctx.fillStyle=ink; ctx.textBaseline='bottom'; ctx.fillText(fmt(v,1),el.x,el.y-4); }
     })); ctx.restore();}});
-  const colors=byItem.map((x,i)=>gcol(i)), pOf=nm=>gcol(Math.max(0,byItem.findIndex(x=>x.k===nm))), totSales=byItem.reduce((a,x)=>a+x.sales,0)||1;
+  const colors=byItem.map((x,i)=>colorFor(x.k,i)), pOf=nm=>colorFor(nm,Math.max(0,byItem.findIndex(x=>x.k===nm))), totSales=byItem.reduce((a,x)=>a+x.sales,0)||1;
   const pieIn={id:'pieIn',afterDatasetsDraw(ch){
     const ctx=ch.ctx, ds=ch.data.datasets[0], tot=ds.data.reduce((a,b)=>a+b,0); if(!tot) return;
     ctx.save(); ctx.font='700 14px '+Chart.defaults.font.family; ctx.textAlign='center'; ctx.textBaseline='middle';
@@ -1521,7 +1543,7 @@ function renderCharts(){
     }
   };
   CUSTDRAW=drawCust; drawCust();
-  /* ---- Monthly average rate by product (sales value / supply weight, BDT per kg) ---- */
+  /* ---- Average rate by product (sales value / supply weight, BDT per kg) ---- */
   { const mset=[...new Set(VIEW.filter(d=>d.iso).map(d=>d.iso.slice(0,7)))].sort(), showRate=byItem.some(x=>x.sales>0&&x.sw>0)&&mset.length>0;
     $('rtG').classList.toggle('hidden',!showRate);
     if(showRate){
@@ -1532,17 +1554,17 @@ function renderCharts(){
       const drawRate=()=>{
         const yT={beginAtZero:true,title:axT('Rate (BDT/kg)'),ticks:{callback:v=>v>=1000?fmt(v/1000,0)+'K':fmt(v,0)}}, xA={title:axT('Month'),grid:{display:false},ticks:{maxRotation:mset.length>10?45:0,autoSkip:true}};
         if(RTC){
-          mk('c6',{type:'line',data:{labels:mset.map(mlab),datasets:byItem.slice(0,6).map((x,i)=>({label:x.k,data:rates(x.k),borderColor:gcol(i),backgroundColor:gcol(i),tension:.3,spanGaps:true,pointRadius:3,borderWidth:2.5}))},
+          mk('c6',{type:'line',data:{labels:mset.map(mlab),datasets:byItem.slice(0,6).map((x,i)=>({label:x.k,data:rates(x.k),borderColor:colorFor(x.k,i),backgroundColor:colorFor(x.k,i),tension:.3,spanGaps:true,pointRadius:3,borderWidth:2.5}))},
             options:{...base,layout:{padding:{top:8}},plugins:{legend:{display:true,position:'bottom',labels:{usePointStyle:true,boxWidth:10}},tooltip:{callbacks:{label:c=>` ${c.dataset.label}: ${fmt(c.raw,2)} BDT/kg`}}},scales:{x:xA,y:yT}}});
         } else {
-          const rs=rates(RTP); let lastI=-1; rs.forEach((v,i)=>{ if(v!=null) lastI=i; });
+          const rs=rates(RTP), lc=colorFor(RTP,0); let lastI=-1; rs.forEach((v,i)=>{ if(v!=null) lastI=i; });
           const endBadge={id:'rtEnd',afterDatasetsDraw(ch){ if(lastI<0) return; const el=ch.getDatasetMeta(0).data[lastI]; if(!el) return; const t=fmt(rs[lastI],0)+' BDT/kg', c=ch.ctx;
             c.save(); c.font='700 12.5px '+Chart.defaults.font.family; const w=c.measureText(t).width+22, h=26; let x=el.x-w/2; x=Math.max(ch.chartArea.left,Math.min(x,ch.width-w-2)); const y=Math.max(2,el.y-h-12);
-            rrp(c,x,y,w,h,8); c.fillStyle='#33552b'; c.fill(); c.fillStyle='#fff'; c.textAlign='center'; c.textBaseline='middle'; c.fillText(t,x+w/2,y+h/2+.5);
-            const cx=Math.max(x+10,Math.min(el.x,x+w-10)); c.beginPath(); c.moveTo(cx-6,y+h); c.lineTo(cx+6,y+h); c.lineTo(cx,y+h+6); c.closePath(); c.fillStyle='#33552b'; c.fill(); c.restore(); }};
-          mk('c6',{type:'line',plugins:[endBadge],data:{labels:mset.map(mlab),datasets:[{label:RTP,data:rs,borderColor:'#2f7d24',borderWidth:3,tension:.35,spanGaps:true,fill:true,
-              backgroundColor:c=>{ const a=c.chart.chartArea; if(!a) return 'rgba(111,176,74,.2)'; const g=c.chart.ctx.createLinearGradient(0,a.top,0,a.bottom); g.addColorStop(0,'rgba(111,176,74,.38)'); g.addColorStop(1,'rgba(111,176,74,0)'); return g; },
-              pointRadius:4,pointHoverRadius:6,pointBackgroundColor:'#fff',pointBorderColor:'#2f7d24',pointBorderWidth:2.5}]},
+            rrp(c,x,y,w,h,8); c.fillStyle=lc; c.fill(); c.fillStyle=lum(lc)>0.6?'#1b2410':'#fff'; c.textAlign='center'; c.textBaseline='middle'; c.fillText(t,x+w/2,y+h/2+.5);
+            const cx=Math.max(x+10,Math.min(el.x,x+w-10)); c.beginPath(); c.moveTo(cx-6,y+h); c.lineTo(cx+6,y+h); c.lineTo(cx,y+h+6); c.closePath(); c.fillStyle=lc; c.fill(); c.restore(); }};
+          mk('c6',{type:'line',plugins:[endBadge],data:{labels:mset.map(mlab),datasets:[{label:RTP,data:rs,borderColor:lc,borderWidth:3,tension:.35,spanGaps:true,fill:true,
+              backgroundColor:c=>{ const a=c.chart.chartArea; if(!a) return hexA(lc,.2); const g=c.chart.ctx.createLinearGradient(0,a.top,0,a.bottom); g.addColorStop(0,hexA(lc,.38)); g.addColorStop(1,hexA(lc,0)); return g; },
+              pointRadius:4,pointHoverRadius:6,pointBackgroundColor:'#fff',pointBorderColor:lc,pointBorderWidth:2.5}]},
             options:{...base,layout:{padding:{top:34,right:10}},plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>` ${c.dataset.label}: ${fmt(c.raw,2)} BDT/kg`}}},scales:{x:xA,y:yT}}});
         }
       };
@@ -2251,12 +2273,12 @@ function renderPurch(nrows){
   const parties=new Set(R.map(d=>d.party).filter(Boolean)).size;
   const list=(k,f)=>'<ul class="plist">'+[...items].sort((a,b)=>b[k]-a[k]).map(x=>`<li><span><i class="dot" style="background:${colorFor(x.k,order.indexOf(x.k))}"></i>${esc(x.k)}</span><b>${f(x[k])}</b></li>`).join('')+`<li class="tot"><span>Total</span><b>${f(items.reduce((s,x)=>s+x[k],0))}</b></li></ul>`;
   const PUC=['#2f7d24','#9ccc65','#f4c542','#f08a24','#4a9fd8','#8e7cc3','#2f8f83','#b5432f','#c06c9a','#a1887f'], OTH='#9aa5b1', pcol=i=>PUC[i%PUC.length];
-  const colOf=nm=>pcol(Math.max(0,order.indexOf(nm)));
+  const colOf=nm=>colorFor(nm,Math.max(0,order.indexOf(nm)));
   { const kc=(cls,icon,t,v,s1)=>`<div class="plkc ${cls}"><i class="ico">${icon}</i><div class="mid"><div class="t">${t}</div><div class="v">${v}</div><div class="s">${s1}</div></div></div>`;
     /* Top product by MT for the selected period, with a segmented bar of every product's share */
     let topHtml='<div class="s">no quantity in sheet</div>';
     if(hasQ){ const arr=[...items].sort((a,b)=>b.qty-a.qty), tqU=tq/U||1, t0=arr[0], pc0=t0.qty/tqU*100;
-      topHtml=`<div class="v tpn">${esc(t0.k)}</div><div class="s"><b class="tpp">${fmt(pc0,1)}%</b> of MT &middot; ${fmt(t0.qty,2)} MT</div>`
+      topHtml=`<div class="v tpn" title="${esc(t0.k)}">${esc(t0.k)}</div><div class="s"><b class="tpp">${fmt(pc0,1)}%</b> of MT &middot; ${fmt(t0.qty,2)} MT</div>`
         +'<div class="seg" role="img" aria-label="Product share by MT">'+arr.map(x=>{ const pc=x.qty/tqU*100; return `<i style="flex:${Math.max(pc,0.8)} 1 0;background:${colOf(x.k)}" title="${esc(x.k)}: ${fmt(pc,1)}%"></i>`; }).join('')+'</div>'; }
     $('puK').innerHTML=
       kc('c1',ic('scale'),'Total Purchase Weight',hasQ?fmt(tq/U,2)+' MT':'–',hasQ?fmt(tq,0)+(kg?' kg':' MT'):'no quantity in sheet')
@@ -2379,17 +2401,17 @@ function renderPurch(nrows){
     const drawRate=()=>{
       const yT={beginAtZero:true,title:ax('Rate (BDT/'+rk+')'),ticks:{callback:v=>v>=1000?fmt(v/1000,0)+'K':fmt(v,0)}}, xA={title:ax('Month'),grid:{display:false},ticks:{maxRotation:months.length>10?45:0,autoSkip:true}};
       if(puCmp){
-        mk('puC5',{type:'line',data:{labels:months.map(x=>mlab(x.k)),datasets:items.slice(0,6).map((x,i)=>({label:x.k,data:rates(x.k),borderColor:pcol(i),backgroundColor:pcol(i),tension:.3,spanGaps:true,pointRadius:3,borderWidth:2.5}))},
+        mk('puC5',{type:'line',data:{labels:months.map(x=>mlab(x.k)),datasets:items.slice(0,6).map((x,i)=>({label:x.k,data:rates(x.k),borderColor:colorFor(x.k,i),backgroundColor:colorFor(x.k,i),tension:.3,spanGaps:true,pointRadius:3,borderWidth:2.5}))},
           options:{...base,layout:{padding:{top:8}},plugins:{legend:{display:true,position:'bottom',labels:{usePointStyle:true,boxWidth:10}},tooltip:{callbacks:{label:c=>` ${c.dataset.label}: ${fmt(c.raw,2)} BDT/${rk}`}}},scales:{x:xA,y:yT}}});
       } else {
-        const rs=rates(puRP); let lastI=-1; rs.forEach((v,i)=>{ if(v!=null) lastI=i; });
+        const rs=rates(puRP), lc=colorFor(puRP,0); let lastI=-1; rs.forEach((v,i)=>{ if(v!=null) lastI=i; });
         const endBadge={id:'puEnd',afterDatasetsDraw(ch){ if(lastI<0) return; const el=ch.getDatasetMeta(0).data[lastI]; if(!el) return; const t=fmt(rs[lastI],0)+' BDT/'+rk, c=ch.ctx;
           c.save(); c.font='700 12.5px '+Chart.defaults.font.family; const w=c.measureText(t).width+22, h=26; let x=el.x-w/2; x=Math.max(ch.chartArea.left,Math.min(x,ch.width-w-2)); const y=Math.max(2,el.y-h-12);
-          rrp(c,x,y,w,h,8); c.fillStyle='#33552b'; c.fill(); c.fillStyle='#fff'; c.textAlign='center'; c.textBaseline='middle'; c.fillText(t,x+w/2,y+h/2+.5);
-          const cx=Math.max(x+10,Math.min(el.x,x+w-10)); c.beginPath(); c.moveTo(cx-6,y+h); c.lineTo(cx+6,y+h); c.lineTo(cx,y+h+6); c.closePath(); c.fillStyle='#33552b'; c.fill(); c.restore(); }};
-        mk('puC5',{type:'line',plugins:[endBadge],data:{labels:months.map(x=>mlab(x.k)),datasets:[{label:puRP,data:rs,borderColor:'#2f7d24',borderWidth:3,tension:.35,spanGaps:true,fill:true,
-            backgroundColor:c=>{ const a=c.chart.chartArea; if(!a) return 'rgba(111,176,74,.2)'; const g=c.chart.ctx.createLinearGradient(0,a.top,0,a.bottom); g.addColorStop(0,'rgba(111,176,74,.38)'); g.addColorStop(1,'rgba(111,176,74,0)'); return g; },
-            pointRadius:4,pointHoverRadius:6,pointBackgroundColor:'#fff',pointBorderColor:'#2f7d24',pointBorderWidth:2.5}]},
+          rrp(c,x,y,w,h,8); c.fillStyle=lc; c.fill(); c.fillStyle=lum(lc)>0.6?'#1b2410':'#fff'; c.textAlign='center'; c.textBaseline='middle'; c.fillText(t,x+w/2,y+h/2+.5);
+          const cx=Math.max(x+10,Math.min(el.x,x+w-10)); c.beginPath(); c.moveTo(cx-6,y+h); c.lineTo(cx+6,y+h); c.lineTo(cx,y+h+6); c.closePath(); c.fillStyle=lc; c.fill(); c.restore(); }};
+        mk('puC5',{type:'line',plugins:[endBadge],data:{labels:months.map(x=>mlab(x.k)),datasets:[{label:puRP,data:rs,borderColor:lc,borderWidth:3,tension:.35,spanGaps:true,fill:true,
+            backgroundColor:c=>{ const a=c.chart.chartArea; if(!a) return hexA(lc,.2); const g=c.chart.ctx.createLinearGradient(0,a.top,0,a.bottom); g.addColorStop(0,hexA(lc,.38)); g.addColorStop(1,hexA(lc,0)); return g; },
+            pointRadius:4,pointHoverRadius:6,pointBackgroundColor:'#fff',pointBorderColor:lc,pointBorderWidth:2.5}]},
           options:{...base,layout:{padding:{top:34,right:10}},plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>` ${c.dataset.label}: ${fmt(c.raw,2)} BDT/${rk}`}}},scales:{x:xA,y:yT}}});
       }
     };
@@ -2403,7 +2425,7 @@ function renderPurch(nrows){
   const drawStack=()=>{
     const m3=both?puStk:(hasQ?'qty':'amt'), f=m3, dv=m3==='qty'?U:1, n3=months.length;
     const val=(mo,pred)=>sum(mo.rows.filter(pred),f)/dv;
-    const ds=topI.map((x,i)=>({label:x.k,data:months.map(mo=>val(mo,d=>d.item===x.k)),backgroundColor:pcol(i),maxBarThickness:48}));
+    const ds=topI.map((x,i)=>({label:x.k,data:months.map(mo=>val(mo,d=>d.item===x.k)),backgroundColor:colorFor(x.k,i),maxBarThickness:48}));
     if(restI.length){ const rs=new Set(restI.map(x=>x.k)); ds.push({label:'Others',data:months.map(mo=>val(mo,d=>rs.has(d.item))),backgroundColor:OTH,maxBarThickness:48}); }
     const totals=months.map(mo=>val(mo,()=>true)), tf=v=>m3==='qty'?(v>=1000?fmt(v/1000,1)+'K':fmt(v,0)):fmt(v/1e7,2)+'Cr';
     const totLbl={id:'puTot',afterDatasetsDraw(ch){ const c=ch.ctx, ys=ch.scales.y; c.save(); c.font='700 '+(nw?10.5:12.5)+'px '+Chart.defaults.font.family; c.fillStyle=ink; c.textAlign='center'; c.textBaseline='bottom';
