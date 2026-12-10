@@ -1393,7 +1393,15 @@ function renderKpis(){
 }
 const PAL = ['#33552b','#658b2e','#ccd065','#8aa63a','#a9b83a','#4d7a3a','#9aa58f','#b5432f'];
 /* Product colours taken from the product photos: soybean meal (pale olive-yellow), broken rice (golden), DORB pellets (tan-brown) */
-const PROD_COLORS=[[/soy/i,'#E9C46A'],[/boil/i,'#B08968'],[/polish/i,'#DDBEA9'],[/broken/i,'#F4A261'],[/dorb|bran/i,'#7F5539']];
+const PROD_COLORS=[   /* order matters: most specific names first. Every product has its own hue so no two can be mixed up */
+  [/extrud/i,'#8E6BBF'],                                   /* Extruded Soybean  - purple */
+  [/(soy|soya).*(\blc\b|l\/c|\(lc\)|import|usa)|(\blc\b|l\/c|usa).*(soy|soya)/i,'#7A4A22'],   /* Raw Soybean Seed (LC) - dark brown */
+  [/soy|soya/i,'#F28E2B'],                                 /* Raw Soybean Seed (Local) - orange */
+  [/boil/i,'#6FA03C'],                                     /* Rice Polish (Boiled) - green */
+  [/polish/i,'#D4879C'],                                   /* Rice Polish - dusty pink */
+  [/broken/i,'#F4D35E'],                                   /* Broken Rice - pale yellow */
+  [/dorb|bran/i,'#3E7CB1']                                 /* DORB - blue */
+];
 const CUST_PAL=['#1D3557','#2A6F97','#468FAF','#61A5C2','#89C2D9','#A9D6E5','#BEE9E8','#D5F0EE'];
 const ICON={
   scale:'<path d="M12 3v18M7 21h10M5 7h14"/><path d="M5 7l-3 7a3.5 3.5 0 007 0zM19 7l-3 7a3.5 3.5 0 007 0z"/>',
@@ -1409,7 +1417,7 @@ const ic=n=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-w
 const BAR_PAL=['#2e7d4f','#d49a1f','#3b7ea1','#b5432f','#7a8f3a','#6b5b95','#2f8f83','#c06c9a','#d9822b','#8a8f98'];
 const barColor=i=>i<BAR_PAL.length?BAR_PAL[i]:`hsl(${Math.round(i*137.5)%360} 48% 46%)`;
 const GPAL=['#2f7d24','#9ccc65','#f4c542','#f08a24','#4a9fd8','#8e7cc3','#2f8f83','#b5432f','#c06c9a','#a1887f'], gcol=i=>GPAL[i%GPAL.length];
-const FALLC=['#4a9fd8','#8e7cc3','#2f8f83','#b5432f','#c06c9a','#6bb04a','#a1887f','#d9822b'];
+const FALLC=['#C0392B','#2FA39A','#8A8F98','#B5C22B','#E056A0','#5B5EA6'];
 const colorFor=(name,i)=>{const m=PROD_COLORS.find(([r])=>r.test(name));if(m)return m[1];let h=0;String(name||'').split('').forEach(ch=>{h=(h*31+ch.charCodeAt(0))>>>0;});return FALLC[h%FALLC.length];};   /* known products: fixed colour; others: stable colour from the name (same on every chart/page) */
 const hexA=(h,a)=>{const n=parseInt(h.slice(1),16);return 'rgba('+(n>>16)+','+((n>>8)&255)+','+(n&255)+','+a+')';};
 function group(arr,keyFn){ const m=new Map(); arr.forEach(d=>{const k=keyFn(d); if(!m.has(k))m.set(k,[]); m.get(k).push(d);}); return m; }
@@ -1484,12 +1492,15 @@ function renderCharts(){
   const vals=groups.map(g=>sum(g[1],'sw')/1000), peak=vals.indexOf(Math.max(...vals)), n=groups.length;
   const narrow=innerWidth<560, rot=n<=(narrow?5:8)?0:n<=(narrow?12:24)?45:90;
   const axT=t=>({display:true,text:t,color:cs.getPropertyValue('--muted').trim(),font:{size:narrow?11:12.5,weight:'600'},padding:6});
-  mk('c3',{type:'bar',plugins:n<=12?[labels('bar')]:[],data:{labels:groups.map(g=>labelOf(g[0])),datasets:[
-      {label:'Supply (MT)',data:vals.map(v=>+v.toFixed(2)),backgroundColor:vals.map((v,i)=>i===peak?'#2f7d24':'#6bb04a'),maxBarThickness:72,borderRadius:{topLeft:6,topRight:6},borderSkipped:false}]},
-    options:{...base,layout:{padding:{top:n<=12?22:6}},
-      plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' Supply: '+fmt(c.raw,2)+' MT',afterLabel:c=>' '+groups[c.dataIndex][1].length+' deliveries'}}},
-      scales:{x:{title:axT({day:'Date',week:'Week',month:'Month'}[eff]),grid:{display:false},ticks:{minRotation:rot,maxRotation:rot,autoSkip:true,maxTicksLimit:rot===90?40:24,font:{size:n>24?10:narrow?10.5:12}}},
-              y:{title:axT('Metric Ton (MT)'),grid:{color:dark?'#2a3830':'#CBD5E1'}}}}});
+  const sGrp=byItem.map(x=>({k:x.k,col:colorFor(x.k,0),data:groups.map(g=>+(sum(g[1].filter(d=>d.item===x.k),'sw')/1000).toFixed(2))}));
+  const showTot=n<=24&&rot<90, totFmt=v=>v>=1000?fmt(v/1000,1)+'K':fmt(v,1);
+  const totLbl3={id:'c3Tot',afterDatasetsDraw(ch){ if(!showTot) return; const c=ch.ctx, ys=ch.scales.y; c.save(); c.font='700 '+(narrow?10.5:12.5)+'px '+Chart.defaults.font.family; c.fillStyle=ink; c.textAlign='center'; c.textBaseline='bottom';
+    ch.getDatasetMeta(0).data.forEach((el,i)=>{ if(vals[i]) c.fillText(totFmt(vals[i]),el.x,ys.getPixelForValue(vals[i])-5); }); c.restore(); }};
+  mk('c3',{type:'bar',plugins:[totLbl3],data:{labels:groups.map(g=>labelOf(g[0])),datasets:sGrp.map(x=>({label:x.k,data:x.data,backgroundColor:x.col,maxBarThickness:72}))},
+    options:{...base,layout:{padding:{top:22}},
+      plugins:{legend:{display:true,position:'bottom',labels:{boxWidth:12,boxHeight:12,padding:16}},tooltip:{callbacks:{label:c=>' '+c.dataset.label+': '+fmt(c.raw,2)+' MT',afterBody:its=>'Total: '+fmt(vals[its[0].dataIndex],2)+' MT · '+groups[its[0].dataIndex][1].length+' deliveries'}}},
+      scales:{x:{stacked:true,title:axT({day:'Date',week:'Week',month:'Month'}[eff]),grid:{display:false},ticks:{minRotation:rot,maxRotation:rot,autoSkip:true,maxTicksLimit:rot===90?40:24,font:{size:n>24?10:narrow?10.5:12}}},
+              y:{stacked:true,title:axT('Metric Ton (MT)'),grid:{color:dark?'#2a3830':'#CBD5E1'}}}}});
 
   /* Top customers: ONE panel, two options - Value (BDT) / Weight (MT). Top 8, each with its % of the total. */
   const SUPN=8, totS=sum(VIEW,'sales'), totW=sum(VIEW,'sw')/1000, pc1=(v,t)=>(t>0?fmt(v/t*100,1):'0.0')+'%';
