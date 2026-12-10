@@ -992,8 +992,7 @@ header.top h1,.stickytop h1{font-variant-numeric:normal;font-feature-settings:"t
     <div class="panel card plcard"><h2><span class="pli"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12A9 9 0 1 1 12 3v9z"/><path d="M15.5 3.6A9 9 0 0 1 20.4 8.5H15.5z"/></svg></span>Product-wise sales value (%)<span class="ctot" id="c1tot"></span></h2><div class="piewrap"><div class="chart"><canvas id="c1"></canvas></div><ul class="pieleg" id="c1leg"></ul></div></div>
     <div class="panel card plcard"><h2><span class="pli"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M7 21h10M5 7h14"/><path d="M5 7l-3 7a3.5 3.5 0 007 0zM19 7l-3 7a3.5 3.5 0 007 0z"/></svg></span>Product-wise supply weight (MT)<span class="ctot" id="c2tot"></span></h2><div class="chart"><canvas id="c2"></canvas></div></div>
     <div class="panel card plcard full"><h2><span class="pli"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V11M10 20V4M16 20v-6M22 20H2"/></svg></span><span id="c3title">Daily Supply Weight (MT)</span><span class="gran" id="gran" role="group" aria-label="Chart grouping"><button data-g="auto" aria-pressed="true">Auto</button><button data-g="day" aria-pressed="false">Daily</button><button data-g="week" aria-pressed="false">Weekly</button><button data-g="month" aria-pressed="false">Monthly</button></span></h2><div class="chart"><canvas id="c3"></canvas></div></div>
-    <div class="panel card plcard"><h2><span class="pli"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 00-3-3.9M16 3.1a4 4 0 010 7.8"/></svg></span>Top customers by sales value<span class="ctot" id="c4tot"></span></h2><div class="chart tall"><canvas id="c4"></canvas></div></div>
-    <div class="panel card plcard"><h2><span class="pli"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 4h14v12H1zM15 8h4l4 4v4h-8z"/><circle cx="6" cy="18.5" r="2.3"/><circle cx="18" cy="18.5" r="2.3"/></svg></span>Top customers by supply weight (MT)<span class="ctot" id="c5tot"></span></h2><div class="chart tall"><canvas id="c5"></canvas></div></div>
+    <div class="panel card plcard full"><h2><span class="pli"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 00-3-3.9M16 3.1a4 4 0 010 7.8"/></svg></span><span id="c4T">Top customers by sales value</span><span class="ctot" id="c4tot"></span><span class="putog" id="custTog" role="group" aria-label="Customer chart"><button id="custV" class="on" type="button">Value (BDT)</button><button id="custM" type="button">Weight (MT)</button></span></h2><div class="chart tall"><canvas id="c4"></canvas></div></div>
     <div class="panel full">
       <div class="tbar puband"><h2>PO-wise summary</h2><span class="sub">Grouped by PO, customer and product</span></div>
       <div class="scroll"><table id="poTable"></table></div>
@@ -1396,6 +1395,9 @@ function mk(id,cfg){
   if(typeof Chart==='undefined') return;
   charts[id]=new Chart($(id),cfg);
 }
+let CUSTM='v', CUSTDRAW=null;      /* customer chart mode: 'v' = sales value (BDT), 'm' = supply weight (MT) */
+$('custV').onclick=()=>{ CUSTM='v'; if(CUSTDRAW) CUSTDRAW(); };
+$('custM').onclick=()=>{ CUSTM='m'; if(CUSTDRAW) CUSTDRAW(); };
 function renderCharts(){
   if(typeof Chart==='undefined') return;
   const cs=getComputedStyle(document.documentElement);
@@ -1465,59 +1467,58 @@ function renderCharts(){
       scales:{x:{title:axT({day:'Date',week:'Week',month:'Month'}[eff]),grid:{display:false},ticks:{minRotation:rot,maxRotation:rot,autoSkip:true,maxTicksLimit:rot===90?40:24,font:{size:n>24?10:narrow?10.5:12}}},
               y:{title:axT('Metric Ton (MT)'),grid:{color:dark?'#2a3830':'#CBD5E1'}}}}});
 
-  /* Top customers (by sales value): left = sales value with % of total sales; right = supply weight (MT) by product with % of total supply. Same customers, same order. */
-  const byCust=[...group(VIEW,d=>d.cust)].map(([k,v])=>({k,s:sum(v,'sales'),w:sum(v,'sw')/1000,rows:v})).sort((a,b)=>b.s-a.s).slice(0,8);
-  const totS=sum(VIEW,'sales'), totW=sum(VIEW,'sw')/1000, pc1=(v,t)=>(t>0?fmt(v/t*100,1):'0.0')+'%';
-  $('c4tot').textContent='Total Sales '+money(totS).replace(/ Cr$/,' Crore'); $('c5tot').textContent='Total Supply '+fmt(totW,2)+' MT';
+  /* Top customers: ONE panel, two options - Value (BDT) / Weight (MT). Top 8, each with its % of the total. */
+  const SUPN=8, totS=sum(VIEW,'sales'), totW=sum(VIEW,'sw')/1000, pc1=(v,t)=>(t>0?fmt(v/t*100,1):'0.0')+'%';
+  const custAll=[...group(VIEW,d=>d.cust)].map(([k,v])=>({k,s:sum(v,'sales'),w:sum(v,'sw')/1000,rows:v}));
   const fam=Chart.defaults.font.family, pf='600 '+(narrow?11:12.5)+'px '+fam;
-  const mctx=document.createElement('canvas').getContext('2d'); mctx.font=pf;
-  const pillW=Math.min(narrow?125:210,Math.max(70,...byCust.map(x=>mctx.measureText(x.k).width))+44);
   const softC=cs.getPropertyValue('--soft').trim(), lineC=cs.getPropertyValue('--line').trim();
-  const dots=byCust.map((x,i)=>gcol(i));
-  const mkPill=id=>({id,afterDatasetsDraw(ch){
-    const ctx=ch.ctx, sc=ch.scales.y, ca=ch.chartArea; if(!sc||!byCust.length) return;
-    const h=Math.min(28,ca.height/byCust.length*0.72), x0=ca.left-pillW-8, r=h/2;
-    const fit=(t,max)=>{ if(ctx.measureText(t).width<=max) return t; while(t.length>1&&ctx.measureText(t+'…').width>max) t=t.slice(0,-1); return t+'…'; };
-    ctx.save(); ctx.font=pf; ctx.textBaseline='middle'; ctx.textAlign='left';
-    byCust.forEach((c,i)=>{
-      const y=sc.getPixelForTick(i);
-      ctx.beginPath(); ctx.moveTo(x0+r,y-r); ctx.arcTo(x0+pillW,y-r,x0+pillW,y+r,r); ctx.arcTo(x0+pillW,y+r,x0,y+r,r); ctx.arcTo(x0,y+r,x0,y-r,r); ctx.arcTo(x0,y-r,x0+pillW,y-r,r); ctx.closePath();
-      ctx.fillStyle=softC; ctx.fill(); ctx.lineWidth=1; ctx.strokeStyle=lineC; ctx.stroke();
-      ctx.beginPath(); ctx.arc(x0+r+1,y,5,0,Math.PI*2); ctx.fillStyle=dots[i]; ctx.fill(); ctx.strokeStyle='rgba(0,0,0,.18)'; ctx.stroke();
-      ctx.fillStyle=ink; ctx.fillText(fit(c.k,pillW-r-24),x0+r+14,y);
-    }); ctx.restore();}});
-  const custLbl={id:'custLbl',afterDatasetsDraw(ch){
-    const ctx=ch.ctx, ds=ch.data.datasets[0]; ctx.save(); ctx.font='600 '+(narrow?11:12.5)+'px '+fam; ctx.textBaseline='middle';
-    ch.getDatasetMeta(0).data.forEach((el,i)=>{
-      const v=ds.data[i]; if(!v) return; const txt='BDT '+fmt(v)+' · '+pc1(v,totS), w=ctx.measureText(txt).width;
-      if(el.x-el.base>=w+18){ ctx.textAlign='right'; ctx.fillStyle=lum(ds.backgroundColor[i])>0.6?'#1b2410':'#fff'; ctx.fillText(txt,el.x-9,el.y); }
-      else { ctx.textAlign='left'; ctx.fillStyle=ink; ctx.fillText(txt,el.x+8,el.y); }
-    }); ctx.restore();}};
-  mctx.font='600 '+(narrow?11:12.5)+'px '+fam;      /* room on the right for the value labels, so they are never cut */
-  const padS=Math.ceil(Math.max(0,...byCust.map(c=>mctx.measureText('BDT '+fmt(c.s)+' · '+pc1(c.s,totS)).width)))+14;
-  mk('c4',{type:'bar',plugins:[mkPill('custPill'),custLbl],data:{labels:byCust.map(x=>x.k),datasets:[{label:'Sales value',data:byCust.map(x=>x.s),backgroundColor:dots}]},
-    options:{...base,indexAxis:'y',layout:{padding:{right:padS}},plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' '+money(c.raw)+' ('+pc1(c.raw,totS)+' of total sales)'}}},
-      scales:{y:{title:axT('Customer'),ticks:{display:false},afterFit(sc){ sc.width=pillW+36; }},
-              x:{title:axT('Sales Value (BDT)'),ticks:{maxTicksLimit:6,callback:v=>v>=1e7?fmt(v/1e7,Number.isInteger(v/1e7)?0:1)+' Cr':v>=1e5?fmt(v/1e5,Number.isInteger(v/1e5)?0:1)+' L':v}}}}});
-  /* right: supply weight (MT) per customer, split by product */
-  const prods=[...new Set(byCust.flatMap(c=>c.rows.map(d=>d.item)))].map(p=>({p,w:sum(byCust.flatMap(c=>c.rows.filter(d=>d.item===p)),'sw')/1000})).sort((a,b)=>b.w-a.w).map(x=>x.p);
-  const mtOf=(c,p)=>sum(c.rows.filter(d=>d.item===p),'sw')/1000;
-  const wLbl={id:'wLbl',afterDatasetsDraw(ch){
-    const ctx=ch.ctx, xs=ch.scales.x; ctx.save(); ctx.font='600 '+(narrow?10.5:11.5)+'px '+fam; ctx.textBaseline='middle';
-    ch.data.datasets.forEach((ds,di)=>ch.getDatasetMeta(di).data.forEach((el,i)=>{            /* MT inside each product segment (if it fits) */
-      const v=ds.data[i]; if(!v) return; const t=fmt(v,1), w=el.x-el.base; if(w<ctx.measureText(t).width+10) return;
-      ctx.textAlign='center'; ctx.fillStyle=lum(ds.backgroundColor)>0.6?'#1b2410':'#fff'; ctx.fillText(t,el.base+w/2,el.y);
-    }));
-    ctx.font='600 '+(narrow?11:12.5)+'px '+fam; ctx.textAlign='left'; ctx.fillStyle=ink;
-    byCust.forEach((c,i)=>{ const el=ch.getDatasetMeta(0).data[i]; if(!el||!c.w) return; ctx.fillText(fmt(c.w,2)+' MT · '+pc1(c.w,totW),xs.getPixelForValue(c.w)+8,el.y); });
-    ctx.restore();}};
-  const padW=Math.ceil(Math.max(0,...byCust.map(c=>mctx.measureText(fmt(c.w,2)+' MT · '+pc1(c.w,totW)).width)))+14;
-  mk('c5',{type:'bar',plugins:[mkPill('custPill2'),wLbl],data:{labels:byCust.map(x=>x.k),datasets:prods.map((p,i)=>({label:p,data:byCust.map(c=>+mtOf(c,p).toFixed(2)),backgroundColor:pOf(p),stack:'w'}))},
-    options:{...base,indexAxis:'y',layout:{padding:{right:padW}},plugins:{legend:{display:true,position:'bottom',labels:{usePointStyle:true,boxWidth:9,boxHeight:9,color:ink,font:{size:narrow?10.5:12,weight:'600'}}},
-        tooltip:{callbacks:{label:c=>{ const cu=byCust[c.dataIndex]; return ' '+c.dataset.label+': '+fmt(c.raw,2)+' MT ('+pc1(c.raw,cu.w)+' of this customer)'; },
-          footer:items=>{ const cu=byCust[items[0].dataIndex]; return 'Customer total: '+fmt(cu.w,2)+' MT ('+pc1(cu.w,totW)+' of total supply)'; }}}},
-      scales:{y:{stacked:true,title:axT('Customer'),ticks:{display:false},afterFit(sc){ sc.width=pillW+36; }},
-              x:{stacked:true,title:axT('Supply Weight (MT)'),ticks:{maxTicksLimit:6,callback:v=>fmt(v,0)}}}}});
+  const drawCust=()=>{
+    const isV=CUSTM==='v';
+    $('custV').classList.toggle('on',isV); $('custM').classList.toggle('on',!isV);
+    $('c4T').textContent=isV?'Top customers by sales value':'Top customers by supply weight (MT)';
+    $('c4tot').textContent=isV?'Total Sales '+money(totS).replace(/ Cr$/,' Crore'):'Total Supply '+fmt(totW,2)+' MT';
+    const rk=[...custAll].sort((a,b)=>isV?b.s-a.s:b.w-a.w).slice(0,SUPN);
+    const dots=rk.map((x,i)=>gcol(i));
+    const mctx=document.createElement('canvas').getContext('2d'); mctx.font=pf;
+    const pillW=Math.min(narrow?125:210,Math.max(70,...rk.map(x=>mctx.measureText(x.k).width))+44);
+    const pill={id:'custPill',afterDatasetsDraw(ch){
+      const ctx=ch.ctx, sc=ch.scales.y, ca=ch.chartArea; if(!sc||!rk.length) return;
+      const h=Math.min(28,ca.height/rk.length*0.72), x0=ca.left-pillW-8, r=h/2;
+      const fit=(t,max)=>{ if(ctx.measureText(t).width<=max) return t; while(t.length>1&&ctx.measureText(t+'…').width>max) t=t.slice(0,-1); return t+'…'; };
+      ctx.save(); ctx.font=pf; ctx.textBaseline='middle'; ctx.textAlign='left';
+      rk.forEach((c,i)=>{ const y=sc.getPixelForTick(i);
+        ctx.beginPath(); ctx.moveTo(x0+r,y-r); ctx.arcTo(x0+pillW,y-r,x0+pillW,y+r,r); ctx.arcTo(x0+pillW,y+r,x0,y+r,r); ctx.arcTo(x0,y+r,x0,y-r,r); ctx.arcTo(x0,y-r,x0+pillW,y-r,r); ctx.closePath();
+        ctx.fillStyle=softC; ctx.fill(); ctx.lineWidth=1; ctx.strokeStyle=lineC; ctx.stroke();
+        ctx.beginPath(); ctx.arc(x0+r+1,y,5,0,Math.PI*2); ctx.fillStyle=dots[i]; ctx.fill(); ctx.strokeStyle='rgba(0,0,0,.18)'; ctx.stroke();
+        ctx.fillStyle=ink; ctx.fillText(fit(c.k,pillW-r-24),x0+r+14,y); });
+      ctx.restore(); }};
+    if(isV){
+      const txt=v=>'BDT '+fmt(v)+' · '+pc1(v,totS), padS=Math.ceil(Math.max(0,...rk.map(c=>mctx.measureText(txt(c.s)).width)))+14;
+      const lbl={id:'custLbl',afterDatasetsDraw(ch){ const ctx=ch.ctx, ds=ch.data.datasets[0]; ctx.save(); ctx.font=pf; ctx.textBaseline='middle';
+        ch.getDatasetMeta(0).data.forEach((el,i)=>{ const v=ds.data[i]; if(!v) return; const t=txt(v), w=ctx.measureText(t).width;
+          if(el.x-el.base>=w+18){ ctx.textAlign='right'; ctx.fillStyle=lum(ds.backgroundColor[i])>0.6?'#1b2410':'#fff'; ctx.fillText(t,el.x-9,el.y); }
+          else { ctx.textAlign='left'; ctx.fillStyle=ink; ctx.fillText(t,el.x+8,el.y); } }); ctx.restore(); }};
+      mk('c4',{type:'bar',plugins:[pill,lbl],data:{labels:rk.map(x=>x.k),datasets:[{label:'Sales value',data:rk.map(x=>x.s),backgroundColor:dots}]},
+        options:{...base,indexAxis:'y',layout:{padding:{right:padS}},plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' '+money(c.raw)+' ('+pc1(c.raw,totS)+' of total sales)'}}},
+          scales:{y:{title:axT('Customer'),ticks:{display:false},afterFit(sc){ sc.width=pillW+36; }},
+                  x:{title:axT('Sales Value (BDT)'),ticks:{maxTicksLimit:6,callback:v=>v>=1e7?fmt(v/1e7,Number.isInteger(v/1e7)?0:1)+' Cr':v>=1e5?fmt(v/1e5,Number.isInteger(v/1e5)?0:1)+' L':v}}}}});
+    } else {
+      const prods=[...new Set(rk.flatMap(c=>c.rows.map(d=>d.item)))].map(p=>({p,w:sum(rk.flatMap(c=>c.rows.filter(d=>d.item===p)),'sw')/1000})).sort((a,b)=>b.w-a.w).map(x=>x.p);
+      const mtOf=(c,p)=>sum(c.rows.filter(d=>d.item===p),'sw')/1000, txtW=v=>fmt(v,2)+' MT · '+pc1(v,totW), padW=Math.ceil(Math.max(0,...rk.map(c=>mctx.measureText(txtW(c.w)).width)))+14;
+      const wl={id:'custWLbl',afterDatasetsDraw(ch){ const ctx=ch.ctx, xs=ch.scales.x; ctx.save(); ctx.font='600 '+(narrow?10.5:11.5)+'px '+fam; ctx.textBaseline='middle';
+        ch.data.datasets.forEach((ds,di)=>ch.getDatasetMeta(di).data.forEach((el,i)=>{ const v=ds.data[i]; if(!v) return; const t=fmt(v,1), w=el.x-el.base; if(w<ctx.measureText(t).width+10) return;
+          ctx.textAlign='center'; ctx.fillStyle=lum(ds.backgroundColor)>0.6?'#1b2410':'#fff'; ctx.fillText(t,el.base+w/2,el.y); }));
+        ctx.font=pf; ctx.textAlign='left'; ctx.fillStyle=ink;
+        rk.forEach((c,i)=>{ const el=ch.getDatasetMeta(0).data[i]; if(!el||!c.w) return; ctx.fillText(txtW(c.w),xs.getPixelForValue(c.w)+8,el.y); }); ctx.restore(); }};
+      mk('c4',{type:'bar',plugins:[pill,wl],data:{labels:rk.map(x=>x.k),datasets:prods.map(p=>({label:p,data:rk.map(c=>+mtOf(c,p).toFixed(2)),backgroundColor:pOf(p),stack:'w'}))},
+        options:{...base,indexAxis:'y',layout:{padding:{right:padW}},plugins:{legend:{display:true,position:'bottom',labels:{usePointStyle:true,boxWidth:9,boxHeight:9,color:ink,font:{size:narrow?10.5:12,weight:'600'}}},
+            tooltip:{callbacks:{label:c=>{ const cu=rk[c.dataIndex]; return ' '+c.dataset.label+': '+fmt(c.raw,2)+' MT ('+pc1(c.raw,cu.w)+' of this customer)'; },
+              footer:its=>{ const cu=rk[its[0].dataIndex]; return 'Customer total: '+fmt(cu.w,2)+' MT ('+pc1(cu.w,totW)+' of total supply)'; }}}},
+          scales:{y:{stacked:true,title:axT('Customer'),ticks:{display:false},afterFit(sc){ sc.width=pillW+36; }},
+                  x:{stacked:true,title:axT('Supply Weight (MT)'),ticks:{maxTicksLimit:6,callback:v=>fmt(v,0)}}}}});
+    }
+  };
+  CUSTDRAW=drawCust; drawCust();
 }
 function tableHtml(cols,rows,foot){
   if(!rows.length) return `<tbody><tr><td class="empty" colspan="${cols.length}">No deliveries match these filters. Try Reset filters.</td></tr></tbody>`;
