@@ -858,6 +858,17 @@ header.top h1,.stickytop h1{font-variant-numeric:normal;font-feature-settings:"t
 .plkc .tpp{color:#2f7d24;font-size:15px}
 .plkc .seg{display:flex;gap:2px;height:8px;margin-top:9px;border-radius:5px;overflow:hidden}
 .plkc .seg i{display:block;min-width:2px}
+
+/* ---- Truck-wise supply: same look as the P&L and procurement pages ---- */
+.plcard .piewrap{padding:14px 16px 16px}
+.plcard .piewrap .chart{height:240px;padding:0}
+@media (max-width:700px){.plcard .piewrap .chart{height:220px}}
+#dash .plcard .chart.tall{height:420px}
+@media (max-width:560px){#dash .plcard .chart.tall{height:380px}}
+.plcard .gran{margin-left:auto;padding:3px;border:0;border-radius:999px;background:rgba(255,255,255,.2)}
+.plcard .gran button{height:30px;padding:0 14px;border-radius:999px;color:#fff;font-weight:600}
+.plcard .gran button[aria-pressed=true]{background:#fff;color:#33552b}
+#poTable thead th,#dataTable thead th{background:#33552b;color:#fff;border-color:rgba(255,255,255,.22)}
 </style>
 </head>
 <body>
@@ -967,7 +978,7 @@ header.top h1,.stickytop h1{font-variant-numeric:normal;font-feature-settings:"t
   <div id="pgSupply">
 
 
-  <section class="panel kpis" id="kpis" aria-label="Summary"></section>
+  <section class="plkcards four" id="kpis" aria-label="Summary"></section>
 
   <div class="viewrow">
     <div class="tabs" role="group" aria-label="View">
@@ -978,20 +989,20 @@ header.top h1,.stickytop h1{font-variant-numeric:normal;font-feature-settings:"t
   </div>
 
   <section id="dash" class="grid">
-    <div class="panel card"><h2>Product-wise sales value (%)<span class="ctot" id="c1tot"></span></h2><div class="piewrap"><div class="chart"><canvas id="c1"></canvas></div><ul class="pieleg" id="c1leg"></ul></div></div>
-    <div class="panel card"><h2>Product-wise supply weight (MT)<span class="ctot" id="c2tot"></span></h2><div class="chart"><canvas id="c2"></canvas></div></div>
-    <div class="panel card full"><h2><span id="c3title">Daily Supply Weight (MT)</span><span class="gran" id="gran" role="group" aria-label="Chart grouping"><button data-g="auto" aria-pressed="true">Auto</button><button data-g="day" aria-pressed="false">Daily</button><button data-g="week" aria-pressed="false">Weekly</button><button data-g="month" aria-pressed="false">Monthly</button></span></h2><div class="chart"><canvas id="c3"></canvas></div></div>
-    <div class="panel card"><h2>Top customers by sales value<span class="ctot" id="c4tot"></span></h2><div class="chart tall"><canvas id="c4"></canvas></div></div>
-    <div class="panel card"><h2>Top customers by supply weight (MT)<span class="ctot" id="c5tot"></span></h2><div class="chart tall"><canvas id="c5"></canvas></div></div>
+    <div class="panel card plcard"><h2><span class="pli"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12A9 9 0 1 1 12 3v9z"/><path d="M15.5 3.6A9 9 0 0 1 20.4 8.5H15.5z"/></svg></span>Product-wise sales value (%)<span class="ctot" id="c1tot"></span></h2><div class="piewrap"><div class="chart"><canvas id="c1"></canvas></div><ul class="pieleg" id="c1leg"></ul></div></div>
+    <div class="panel card plcard"><h2><span class="pli"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M7 21h10M5 7h14"/><path d="M5 7l-3 7a3.5 3.5 0 007 0zM19 7l-3 7a3.5 3.5 0 007 0z"/></svg></span>Product-wise supply weight (MT)<span class="ctot" id="c2tot"></span></h2><div class="chart"><canvas id="c2"></canvas></div></div>
+    <div class="panel card plcard full"><h2><span class="pli"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V11M10 20V4M16 20v-6M22 20H2"/></svg></span><span id="c3title">Daily Supply Weight (MT)</span><span class="gran" id="gran" role="group" aria-label="Chart grouping"><button data-g="auto" aria-pressed="true">Auto</button><button data-g="day" aria-pressed="false">Daily</button><button data-g="week" aria-pressed="false">Weekly</button><button data-g="month" aria-pressed="false">Monthly</button></span></h2><div class="chart"><canvas id="c3"></canvas></div></div>
+    <div class="panel card plcard"><h2><span class="pli"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 00-3-3.9M16 3.1a4 4 0 010 7.8"/></svg></span>Top customers by sales value<span class="ctot" id="c4tot"></span></h2><div class="chart tall"><canvas id="c4"></canvas></div></div>
+    <div class="panel card plcard"><h2><span class="pli"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 4h14v12H1zM15 8h4l4 4v4h-8z"/><circle cx="6" cy="18.5" r="2.3"/><circle cx="18" cy="18.5" r="2.3"/></svg></span>Top customers by supply weight (MT)<span class="ctot" id="c5tot"></span></h2><div class="chart tall"><canvas id="c5"></canvas></div></div>
     <div class="panel full">
-      <div class="tbar"><h2>PO-wise summary</h2><span class="sub">Grouped by PO, customer and product</span></div>
+      <div class="tbar puband"><h2>PO-wise summary</h2><span class="sub">Grouped by PO, customer and product</span></div>
       <div class="scroll"><table id="poTable"></table></div>
       <div class="cards" id="poCards"></div>
     </div>
   </section>
 
   <section id="tview" class="panel hidden">
-    <div class="tbar">
+    <div class="tbar puband">
       <span class="sub desk-only">Click a column heading to sort</span>
       <select id="sortSel" class="mob-only" aria-label="Sort"><option value="iso:-1">Newest first</option><option value="iso:1">Oldest first</option><option value="sales:-1">Highest sales</option><option value="sw:-1">Highest supply</option><option value="cust:1">Customer A–Z</option></select>
       <div class="dl" role="group" aria-label="Download"><button id="pdf" class="primary" title="Download as PDF"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>PDF</button><button id="csv" title="Download as CSV"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>CSV</button></div>
@@ -1353,18 +1364,12 @@ function renderKpis(){
   const list=(key,f)=>'<ul class="plist">'+[...items].sort((a,b)=>b[key]-a[key]).map(x=>`<li><span><i class="dot" style="background:${colorFor(x.k,order.indexOf(x.k))}"></i>${esc(x.k)}</span><b>${f(x[key])}</b></li>`).join('')+`<li class="tot"><span>Total</span><b>${f(items.reduce((a,x)=>a+x[key],0))}</b></li></ul>`;
   const uCust=new Set(VIEW.map(d=>d.cust).filter(c=>c&&c!=='(blank)')).size;
   const uTruck=new Set(VIEW.map(d=>String(d.truck||'').toUpperCase().replace(/\s+/g,'')).filter(Boolean)).size;
-  $('kpis').innerHTML = `
-    <div class="kpi"><div class="flow">
-      <div><div class="l">${ic('scale')}Total Supply Weight</div><div class="v">${kfull(mt(sw))}</div><div class="s">${fmt(sw,0)} kg</div></div>
-      <div><div class="l">${ic('cash')}Total Sales Value</div><div class="v">${kfull(money(sales))}</div><div class="s">BDT ${fmt(sales)}</div></div>
-    </div></div>
-    <div class="kpi"><div class="l">${ic('bars')}Product-Wise Supply Weight (MT)</div>${list('sw',x=>fmt(x/1000,2))}</div>
-    <div class="kpi"><div class="l">${ic('pie')}Product-Wise Sales Value (BDT)</div>${list('sales',x=>fmt(x/1e7,2)+' Cr')}</div>
-    <div class="kpi"><div class="flow flow3">
-      <div><div class="l">${ic('truck')}Total Truck Deliveries</div><div class="v">${fmt(VIEW.length)}</div><div class="s">Against ${nPo} PO Number${nPo===1?'':'s'}</div></div>
-      <div title="Total customers supplied"><div class="l">${ic('users')}Unique Customers</div><div class="v">${fmt(uCust)}</div><div class="s">Customers Supplied</div></div>
-      <div title="Total different trucks used"><div class="l">${ic('truck')}Unique Trucks</div><div class="v">${fmt(uTruck)}</div><div class="s">Different Trucks Used</div></div>
-    </div></div>`;
+  const kc=(cls,icon,t,v,s1)=>`<div class="plkc ${cls}"><i class="ico">${icon}</i><div class="mid"><div class="t">${t}</div><div class="v">${v}</div><div class="s">${s1}</div></div></div>`;
+  $('kpis').innerHTML =
+      kc('c1',ic('scale'),'Total Supply Weight',kfull(mt(sw)),fmt(sw,0)+' kg')
+     +kc('c2',ic('cash'),'Total Sales Value',kfull(money(sales)),'BDT '+fmt(sales))
+     +kc('c1',ic('truck'),'Total Truck Deliveries',fmt(VIEW.length),`Against ${nPo} PO Number${nPo===1?'':'s'}<br>${fmt(uTruck)} Different Truck${uTruck===1?'':'s'} Used`)
+     +kc('c4',ic('users'),'Unique Customers',fmt(uCust),'Customers Supplied');
 }
 const PAL = ['#33552b','#658b2e','#ccd065','#8aa63a','#a9b83a','#4d7a3a','#9aa58f','#b5432f'];
 /* Product colours taken from the product photos: soybean meal (pale olive-yellow), broken rice (golden), DORB pellets (tan-brown) */
@@ -1383,6 +1388,7 @@ const ICON={
 const ic=n=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[n]}</svg>`;
 const BAR_PAL=['#2e7d4f','#d49a1f','#3b7ea1','#b5432f','#7a8f3a','#6b5b95','#2f8f83','#c06c9a','#d9822b','#8a8f98'];
 const barColor=i=>i<BAR_PAL.length?BAR_PAL[i]:`hsl(${Math.round(i*137.5)%360} 48% 46%)`;
+const GPAL=['#2f7d24','#9ccc65','#f4c542','#f08a24','#4a9fd8','#8e7cc3','#2f8f83','#b5432f','#c06c9a','#a1887f'], gcol=i=>GPAL[i%GPAL.length];
 const colorFor=(name,i)=>{const m=PROD_COLORS.find(([r])=>r.test(name));return m?m[1]:PAL[i%PAL.length];};
 function group(arr,keyFn){ const m=new Map(); arr.forEach(d=>{const k=keyFn(d); if(!m.has(k))m.set(k,[]); m.get(k).push(d);}); return m; }
 function mk(id,cfg){
@@ -1412,7 +1418,7 @@ function renderCharts(){
         ctx.textBaseline='middle'; ctx.fillText(fmt(p,2)+'%',pos.x,pos.y);
       } else { ctx.fillStyle=ink; ctx.textBaseline='bottom'; ctx.fillText(fmt(v,1),el.x,el.y-4); }
     })); ctx.restore();}});
-  const colors=byItem.map((x,i)=>colorFor(x.k,i)), totSales=byItem.reduce((a,x)=>a+x.sales,0)||1;
+  const colors=byItem.map((x,i)=>gcol(i)), pOf=nm=>gcol(Math.max(0,byItem.findIndex(x=>x.k===nm))), totSales=byItem.reduce((a,x)=>a+x.sales,0)||1;
   const pieIn={id:'pieIn',afterDatasetsDraw(ch){
     const ctx=ch.ctx, ds=ch.data.datasets[0], tot=ds.data.reduce((a,b)=>a+b,0); if(!tot) return;
     ctx.save(); ctx.font='700 14px '+Chart.defaults.font.family; ctx.textAlign='center'; ctx.textBaseline='middle';
@@ -1453,7 +1459,7 @@ function renderCharts(){
   const narrow=innerWidth<560, rot=n<=(narrow?5:8)?0:n<=(narrow?12:24)?45:90;
   const axT=t=>({display:true,text:t,color:cs.getPropertyValue('--muted').trim(),font:{size:narrow?11:12.5,weight:'600'},padding:6});
   mk('c3',{type:'bar',plugins:n<=12?[labels('bar')]:[],data:{labels:groups.map(g=>labelOf(g[0])),datasets:[
-      {label:'Supply (MT)',data:vals.map(v=>+v.toFixed(2)),backgroundColor:vals.map((v,i)=>i===peak?'#2B5C8F':'#5B8DEF'),maxBarThickness:72,borderRadius:3}]},
+      {label:'Supply (MT)',data:vals.map(v=>+v.toFixed(2)),backgroundColor:vals.map((v,i)=>i===peak?'#2f7d24':'#6bb04a'),maxBarThickness:72,borderRadius:{topLeft:6,topRight:6},borderSkipped:false}]},
     options:{...base,layout:{padding:{top:n<=12?22:6}},
       plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' Supply: '+fmt(c.raw,2)+' MT',afterLabel:c=>' '+groups[c.dataIndex][1].length+' deliveries'}}},
       scales:{x:{title:axT({day:'Date',week:'Week',month:'Month'}[eff]),grid:{display:false},ticks:{minRotation:rot,maxRotation:rot,autoSkip:true,maxTicksLimit:rot===90?40:24,font:{size:n>24?10:narrow?10.5:12}}},
@@ -1467,7 +1473,7 @@ function renderCharts(){
   const mctx=document.createElement('canvas').getContext('2d'); mctx.font=pf;
   const pillW=Math.min(narrow?125:210,Math.max(70,...byCust.map(x=>mctx.measureText(x.k).width))+44);
   const softC=cs.getPropertyValue('--soft').trim(), lineC=cs.getPropertyValue('--line').trim();
-  const dots=byCust.map((x,i)=>CUST_PAL[Math.min(i,CUST_PAL.length-1)]);
+  const dots=byCust.map((x,i)=>gcol(i));
   const mkPill=id=>({id,afterDatasetsDraw(ch){
     const ctx=ch.ctx, sc=ch.scales.y, ca=ch.chartArea; if(!sc||!byCust.length) return;
     const h=Math.min(28,ca.height/byCust.length*0.72), x0=ca.left-pillW-8, r=h/2;
@@ -1484,7 +1490,7 @@ function renderCharts(){
     const ctx=ch.ctx, ds=ch.data.datasets[0]; ctx.save(); ctx.font='600 '+(narrow?11:12.5)+'px '+fam; ctx.textBaseline='middle';
     ch.getDatasetMeta(0).data.forEach((el,i)=>{
       const v=ds.data[i]; if(!v) return; const txt='BDT '+fmt(v)+' · '+pc1(v,totS), w=ctx.measureText(txt).width;
-      if(el.x-el.base>=w+18){ ctx.textAlign='right'; ctx.fillStyle=lum(ds.backgroundColor[i])>0.6?'#13304a':'#fff'; ctx.fillText(txt,el.x-9,el.y); }
+      if(el.x-el.base>=w+18){ ctx.textAlign='right'; ctx.fillStyle=lum(ds.backgroundColor[i])>0.6?'#1b2410':'#fff'; ctx.fillText(txt,el.x-9,el.y); }
       else { ctx.textAlign='left'; ctx.fillStyle=ink; ctx.fillText(txt,el.x+8,el.y); }
     }); ctx.restore();}};
   mctx.font='600 '+(narrow?11:12.5)+'px '+fam;      /* room on the right for the value labels, so they are never cut */
@@ -1500,13 +1506,13 @@ function renderCharts(){
     const ctx=ch.ctx, xs=ch.scales.x; ctx.save(); ctx.font='600 '+(narrow?10.5:11.5)+'px '+fam; ctx.textBaseline='middle';
     ch.data.datasets.forEach((ds,di)=>ch.getDatasetMeta(di).data.forEach((el,i)=>{            /* MT inside each product segment (if it fits) */
       const v=ds.data[i]; if(!v) return; const t=fmt(v,1), w=el.x-el.base; if(w<ctx.measureText(t).width+10) return;
-      ctx.textAlign='center'; ctx.fillStyle=lum(ds.backgroundColor)>0.6?'#13304a':'#fff'; ctx.fillText(t,el.base+w/2,el.y);
+      ctx.textAlign='center'; ctx.fillStyle=lum(ds.backgroundColor)>0.6?'#1b2410':'#fff'; ctx.fillText(t,el.base+w/2,el.y);
     }));
     ctx.font='600 '+(narrow?11:12.5)+'px '+fam; ctx.textAlign='left'; ctx.fillStyle=ink;
     byCust.forEach((c,i)=>{ const el=ch.getDatasetMeta(0).data[i]; if(!el||!c.w) return; ctx.fillText(fmt(c.w,2)+' MT · '+pc1(c.w,totW),xs.getPixelForValue(c.w)+8,el.y); });
     ctx.restore();}};
   const padW=Math.ceil(Math.max(0,...byCust.map(c=>mctx.measureText(fmt(c.w,2)+' MT · '+pc1(c.w,totW)).width)))+14;
-  mk('c5',{type:'bar',plugins:[mkPill('custPill2'),wLbl],data:{labels:byCust.map(x=>x.k),datasets:prods.map((p,i)=>({label:p,data:byCust.map(c=>+mtOf(c,p).toFixed(2)),backgroundColor:colorFor(p,i),stack:'w'}))},
+  mk('c5',{type:'bar',plugins:[mkPill('custPill2'),wLbl],data:{labels:byCust.map(x=>x.k),datasets:prods.map((p,i)=>({label:p,data:byCust.map(c=>+mtOf(c,p).toFixed(2)),backgroundColor:pOf(p),stack:'w'}))},
     options:{...base,indexAxis:'y',layout:{padding:{right:padW}},plugins:{legend:{display:true,position:'bottom',labels:{usePointStyle:true,boxWidth:9,boxHeight:9,color:ink,font:{size:narrow?10.5:12,weight:'600'}}},
         tooltip:{callbacks:{label:c=>{ const cu=byCust[c.dataIndex]; return ' '+c.dataset.label+': '+fmt(c.raw,2)+' MT ('+pc1(c.raw,cu.w)+' of this customer)'; },
           footer:items=>{ const cu=byCust[items[0].dataIndex]; return 'Customer total: '+fmt(cu.w,2)+' MT ('+pc1(cu.w,totW)+' of total supply)'; }}}},
