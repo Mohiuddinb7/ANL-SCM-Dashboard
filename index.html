@@ -1657,7 +1657,7 @@ function renderCharts(){
       const drawRate=()=>{
         const yT={beginAtZero:true,title:axT('Rate (BDT/kg)'),ticks:{callback:v=>v>=1000?fmt(v/1000,0)+'K':fmt(v,0)}}, xA={title:axT('Month'),grid:{display:false},ticks:{maxRotation:mset.length>10?45:0,autoSkip:true}};
         if(RTC){
-          mk('c6',{type:'line',data:{labels:mset.map(mlab),datasets:byItem.slice(0,6).map((x,i)=>({label:x.k,data:rates(x.k),borderColor:colorFor(x.k,i),backgroundColor:colorFor(x.k,i),tension:.3,spanGaps:true,pointRadius:3,borderWidth:2.5}))},
+          mk('c6',{type:'line',data:{labels:mset.map(mlabS),datasets:byItem.slice(0,6).map((x,i)=>({label:x.k,data:rates(x.k),borderColor:colorFor(x.k,i),backgroundColor:colorFor(x.k,i),tension:.3,spanGaps:true,pointRadius:3,borderWidth:2.5}))},
             options:{...base,layout:{padding:{top:8}},plugins:{legend:{display:true,position:'bottom',labels:{usePointStyle:true,boxWidth:10}},tooltip:{callbacks:{label:c=>` ${c.dataset.label}: ${fmt(c.raw,2)} BDT/kg`}}},scales:{x:xA,y:yT}}});
         } else {
           const rs=rates(RTP), lc=colorFor(RTP,0); let lastI=-1; rs.forEach((v,i)=>{ if(v!=null) lastI=i; });
@@ -1665,7 +1665,7 @@ function renderCharts(){
             c.save(); c.font='700 12.5px '+Chart.defaults.font.family; const w=c.measureText(t).width+22, h=26; let x=el.x-w/2; x=Math.max(ch.chartArea.left,Math.min(x,ch.width-w-2)); const y=Math.max(2,el.y-h-12);
             rrp(c,x,y,w,h,8); c.fillStyle=lc; c.fill(); c.fillStyle=lum(lc)>0.6?'#1b2410':'#fff'; c.textAlign='center'; c.textBaseline='middle'; c.fillText(t,x+w/2,y+h/2+.5);
             const cx=Math.max(x+10,Math.min(el.x,x+w-10)); c.beginPath(); c.moveTo(cx-6,y+h); c.lineTo(cx+6,y+h); c.lineTo(cx,y+h+6); c.closePath(); c.fillStyle=lc; c.fill(); c.restore(); }};
-          mk('c6',{type:'line',plugins:[endBadge],data:{labels:mset.map(mlab),datasets:[{label:RTP,data:rs,borderColor:lc,borderWidth:3,tension:.35,spanGaps:true,fill:true,
+          mk('c6',{type:'line',plugins:[endBadge],data:{labels:mset.map(mlabS),datasets:[{label:RTP,data:rs,borderColor:lc,borderWidth:3,tension:.35,spanGaps:true,fill:true,
               backgroundColor:c=>{ const a=c.chart.chartArea; if(!a) return hexA(lc,.2); const g=c.chart.ctx.createLinearGradient(0,a.top,0,a.bottom); g.addColorStop(0,hexA(lc,.38)); g.addColorStop(1,hexA(lc,0)); return g; },
               pointRadius:4,pointHoverRadius:6,pointBackgroundColor:'#fff',pointBorderColor:lc,pointBorderWidth:2.5}]},
             options:{...base,layout:{padding:{top:34,right:10}},plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>` ${c.dataset.label}: ${fmt(c.raw,2)} BDT/kg`}}},scales:{x:xA,y:yT}}});
@@ -2187,6 +2187,7 @@ function monthKey(s){
   const d=parseDate(s); return d?`${d.y}-${pad(d.m+1)}`:'';
 }
 const mlab=k=>/^\d{4}-\d{2}$/.test(k)?MONN[+k.slice(5)-1]+' '+k.slice(0,4):k;
+const mlabS=k=>/^\d{4}-\d{2}$/.test(k)?MONN[+k.slice(5)-1]+' '+k.slice(2,4):k;      /* short month label: "Dec 26" (Average Rate charts) */
 let PU_LONG=false;
 async function purchMatrix(){
   let last;
@@ -2502,7 +2503,7 @@ function renderPurch(nrows){
     const drawRate=()=>{
       const yT={beginAtZero:true,title:ax('Rate (BDT/'+rk+')'),ticks:{callback:v=>v>=1000?fmt(v/1000,0)+'K':fmt(v,0)}}, xA={title:ax('Month'),grid:{display:false},ticks:{maxRotation:months.length>10?45:0,autoSkip:true}};
       if(puCmp){
-        mk('puC5',{type:'line',data:{labels:months.map(x=>mlab(x.k)),datasets:items.slice(0,6).map((x,i)=>({label:x.k,data:rates(x.k),borderColor:colorFor(x.k,i),backgroundColor:colorFor(x.k,i),tension:.3,spanGaps:true,pointRadius:3,borderWidth:2.5}))},
+        mk('puC5',{type:'line',data:{labels:months.map(x=>mlabS(x.k)),datasets:items.slice(0,6).map((x,i)=>({label:x.k,data:rates(x.k),borderColor:colorFor(x.k,i),backgroundColor:colorFor(x.k,i),tension:.3,spanGaps:true,pointRadius:3,borderWidth:2.5}))},
           options:{...base,layout:{padding:{top:8}},plugins:{legend:{display:true,position:'bottom',labels:{usePointStyle:true,boxWidth:10}},tooltip:{callbacks:{label:c=>` ${c.dataset.label}: ${fmt(c.raw,2)} BDT/${rk}`}}},scales:{x:xA,y:yT}}});
       } else {
         const rs=rates(puRP), lc=colorFor(puRP,0); let lastI=-1; rs.forEach((v,i)=>{ if(v!=null) lastI=i; });
@@ -2510,7 +2511,7 @@ function renderPurch(nrows){
           c.save(); c.font='700 12.5px '+Chart.defaults.font.family; const w=c.measureText(t).width+22, h=26; let x=el.x-w/2; x=Math.max(ch.chartArea.left,Math.min(x,ch.width-w-2)); const y=Math.max(2,el.y-h-12);
           rrp(c,x,y,w,h,8); c.fillStyle=lc; c.fill(); c.fillStyle=lum(lc)>0.6?'#1b2410':'#fff'; c.textAlign='center'; c.textBaseline='middle'; c.fillText(t,x+w/2,y+h/2+.5);
           const cx=Math.max(x+10,Math.min(el.x,x+w-10)); c.beginPath(); c.moveTo(cx-6,y+h); c.lineTo(cx+6,y+h); c.lineTo(cx,y+h+6); c.closePath(); c.fillStyle=lc; c.fill(); c.restore(); }};
-        mk('puC5',{type:'line',plugins:[endBadge],data:{labels:months.map(x=>mlab(x.k)),datasets:[{label:puRP,data:rs,borderColor:lc,borderWidth:3,tension:.35,spanGaps:true,fill:true,
+        mk('puC5',{type:'line',plugins:[endBadge],data:{labels:months.map(x=>mlabS(x.k)),datasets:[{label:puRP,data:rs,borderColor:lc,borderWidth:3,tension:.35,spanGaps:true,fill:true,
             backgroundColor:c=>{ const a=c.chart.chartArea; if(!a) return hexA(lc,.2); const g=c.chart.ctx.createLinearGradient(0,a.top,0,a.bottom); g.addColorStop(0,hexA(lc,.38)); g.addColorStop(1,hexA(lc,0)); return g; },
             pointRadius:4,pointHoverRadius:6,pointBackgroundColor:'#fff',pointBorderColor:lc,pointBorderWidth:2.5}]},
           options:{...base,layout:{padding:{top:34,right:10}},plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>` ${c.dataset.label}: ${fmt(c.raw,2)} BDT/${rk}`}}},scales:{x:xA,y:yT}}});
