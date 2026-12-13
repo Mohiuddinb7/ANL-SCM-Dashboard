@@ -956,6 +956,13 @@ header.top h1,.stickytop h1{font-variant-numeric:normal;font-feature-settings:"t
   .rank .hc,.rank .c{padding:8px 6px;font-size:12px}
   .rank .nm{gap:6px}
 }
+.rank .nm{gap:0}
+.rank .pill{display:inline-flex;align-items:center;gap:9px;max-width:100%;box-sizing:border-box;padding:6px 14px 6px 11px;border-radius:999px;background:var(--soft);border:1px solid var(--line);font-weight:700;color:var(--ink)}
+.rank .pill i{width:11px;height:11px;border-radius:50%;flex:none;box-shadow:0 0 0 1px rgba(0,0,0,.18) inset}
+.rank .pill span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank .v{justify-content:space-between;gap:14px}
+.rank .v .cu{color:var(--muted);font-weight:700}
+.rank .v .cn{margin-left:auto;text-align:right}
 </style>
 </head>
 <body>
@@ -1496,7 +1503,7 @@ function drawCols(ctx,xRight,cp,items){
 function rankHTML(rows,head,legend){
   const bar=r=>(r.segs&&r.segs.length?r.segs.map(g=>`<b style="width:${Math.max(0,g.share*100).toFixed(3)}%;background:${g.color}" title="${esc(g.title)}"></b>`).join(''):`<b style="width:${Math.max(0,r.share*100).toFixed(3)}%;background:${r.color}"></b>`);
   return '<div class="tbl">'+head.map(h=>`<div class="hc">${esc(h)}</div>`).join('')
-    +rows.map(r=>`<div class="rr" title="${esc(r.k)}: ${esc(r.fig)} (${esc(r.pct)})"><div class="c nm"><i style="background:${r.color}"></i><span>${esc(r.k)}</span></div><div class="c"><div class="trk">${bar(r)}</div></div><div class="c v">${esc(r.fig)}</div><div class="c pc" style="color:${r.color}">${esc(r.pct)}</div></div>`).join('')+'</div>'
+    +rows.map(r=>`<div class="rr" title="${esc(r.k)}: ${esc(r.fig)} (${esc(r.pct)})"><div class="c nm"><span class="pill"><i style="background:${r.color}"></i><span>${esc(r.k)}</span></span></div><div class="c"><div class="trk">${bar(r)}</div></div><div class="c v">${/^BDT /.test(r.fig)?`<span class="cu">BDT</span><span class="cn">${esc(r.fig.slice(4))}</span>`:`<span class="cn">${esc(r.fig)}</span>`}</div><div class="c pc" style="color:${r.color}">${esc(r.pct)}</div></div>`).join('')+'</div>'
     +(legend&&legend.length?'<div class="rleg">'+legend.map(l=>`<span><i style="background:${l.color}"></i>${esc(l.k)}</span>`).join('')+'</div>':'');
 }
 const CUST_PAL=['#1D3557','#2A6F97','#468FAF','#61A5C2','#89C2D9','#A9D6E5','#BEE9E8','#D5F0EE'];
