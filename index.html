@@ -952,6 +952,50 @@ header.top h1,.stickytop h1{font-variant-numeric:normal;font-feature-settings:"t
 .rank .v{justify-content:space-between;gap:14px}
 .rank .v .cu{color:var(--muted);font-weight:700}
 .rank .v .cn{margin-left:auto;text-align:right}
+
+/* ================= Laptop + mobile polish ================= */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{overflow-x:clip}
+img,canvas,svg,video{max-width:100%}
+button,.putog button,.gran button,.maintabs button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.scroll{-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+
+/* big monitors: use the extra width */
+@media (min-width:1700px){.wrap{max-width:1560px}.stickytop.fixed>*{max-width:1520px}}
+
+/* laptops (≈1000-1300px incl. 125-150% display scaling): headers may wrap instead of overflowing */
+@media (max-width:1300px){
+  .plcard h2{flex-wrap:wrap;row-gap:8px}
+  .plcard h2 .putog,.plcard h2 .gran{margin-left:auto;flex:0 0 auto;max-width:100%}
+  #c4T,#puC4T,#c3title,.rtt{min-width:0}
+}
+
+/* one column (tablet / narrow laptop window): cards no longer need to match their neighbour */
+@media (max-width:1000px){
+  #rtG,#puG5{display:block}
+  #rtG .chart.tall,#puG5 .chart.tall{flex:none;height:380px;min-height:0}
+}
+
+/* phones */
+@media (max-width:560px){
+  select,input[type=date],input[type=search],input[type=text]{font-size:16px}      /* stops iOS zooming into fields */
+  .plcard h2{font-size:12.5px;letter-spacing:.04em;gap:10px!important}
+  .plcard h2 .pli{width:32px;height:32px;flex:none}
+  .plcard h2 .putog,.plcard h2 .gran{flex:1 1 100%;margin-left:0;display:flex}
+  .plcard h2 .putog button,.plcard h2 .gran button{flex:1;min-height:38px}
+  .ctotbar .ctot{white-space:normal;line-height:1.35}
+  .plcard>.putools{flex-direction:column;align-items:stretch}
+  .plcard>.putools select{max-width:none;width:100%;height:42px}
+  .plcard>.putools label.cmp{min-height:38px}
+  .plkcards.four .plkc,.plkcards.four .plkc:not(.share){padding:14px 14px 12px}
+  .pm td:first-child,.pm th:first-child{min-width:88px}
+  .tbar{gap:8px}
+}
+
+/* phone held sideways: keep charts from taking the whole screen */
+@media (max-height:500px) and (orientation:landscape){
+  .plcard .chart,#dash .plcard .chart.tall,.ctotbar+.chart.tall,#rtG .chart.tall,#puG5 .chart.tall,.chart.tall{height:300px}
+}
 </style>
 </head>
 <body>
@@ -2576,6 +2620,10 @@ page(store.get('page','Supply'));
   window.addEventListener('resize',function(){ if(fixed) fix(false); tick(); });
   tick(); pad();
 })();
+
+/* redraw procurement charts when the screen width changes (rotate / resize) */
+(function(){ let w=innerWidth,t; const again=()=>{ clearTimeout(t); t=setTimeout(()=>{ if(innerWidth===w) return; w=innerWidth; try{ if(typeof renderPurch==='function' && document.getElementById('puDash') && document.getElementById('puDash').offsetParent!==null) renderPurch(); }catch(e){} },350); };
+  addEventListener('resize',again); addEventListener('orientationchange',again); })();
 </script>
 </body>
 </html>
