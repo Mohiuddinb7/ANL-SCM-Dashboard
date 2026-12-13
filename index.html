@@ -929,6 +929,40 @@ header.top h1,.stickytop h1{font-variant-numeric:normal;font-feature-settings:"t
 .plcard h2 .putools .cmp input:checked+.sw{background:#ffd95e}
 .plcard h2 .putools .cmp input:focus-visible+.sw{outline-color:#fff}
 @media (max-width:560px){.plcard h2:has(.putools),.plcard h2:has(#c4tot),.plcard h2:has(#puc4tot){min-height:0!important}.plcard h2 .putools{margin-left:0}}
+
+/* ---- Top customers / suppliers: ranked table (name | progress bar | value | % share) ---- */
+.rank{padding:14px 16px 18px}
+.rank .tbl{display:grid;grid-template-columns:minmax(120px,1.25fr) minmax(90px,1.5fr) max-content max-content;column-gap:14px;align-items:center}
+.rank .hc{padding:10px 12px;background:var(--soft);border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-size:12.5px;font-weight:600;color:var(--muted);white-space:nowrap}
+.rank .hc:first-child{border-left:1px solid var(--line);border-radius:10px 0 0 10px}
+.rank .hc:nth-child(4){border-right:1px solid var(--line);border-radius:0 10px 10px 0;text-align:right}
+.rank .hc:nth-child(3){text-align:right}
+.rank .c{padding:10px 12px;border-bottom:1px solid var(--line);min-width:0;display:flex;align-items:center;min-height:46px;box-sizing:border-box}
+.rank .nm{gap:10px;font-weight:700;color:var(--ink)}
+.rank .nm i{width:12px;height:12px;border-radius:3px;flex:none}
+.rank .nm span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank .trk{display:flex;width:100%;height:13px;border-radius:8px;background:color-mix(in srgb,var(--line) 60%,transparent);overflow:hidden}
+.rank .trk b{display:block;height:100%;min-width:3px}
+.rank .trk b+b{border-left:1.5px solid var(--surface)}
+.rank .v{justify-content:flex-end;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--ink)}
+.rank .pc{justify-content:flex-end;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rank .rr:hover .c{background:var(--soft)}
+.rank .rr{display:contents}
+.rank .rleg{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:12px;padding:0 4px;font-size:12.5px;font-weight:600;color:var(--ink)}
+.rank .rleg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+@media (max-width:560px){
+  .rank{padding:10px 8px 14px}
+  .rank .tbl{grid-template-columns:minmax(80px,1.2fr) minmax(40px,.8fr) max-content max-content;column-gap:6px}
+  .rank .hc,.rank .c{padding:8px 6px;font-size:12px}
+  .rank .nm{gap:6px}
+}
+.rank .nm{gap:0}
+.rank .pill{display:inline-flex;align-items:center;gap:9px;max-width:100%;box-sizing:border-box;padding:6px 14px 6px 11px;border-radius:999px;background:var(--soft);border:1px solid var(--line);font-weight:700;color:var(--ink)}
+.rank .pill i{width:11px;height:11px;border-radius:50%;flex:none;box-shadow:0 0 0 1px rgba(0,0,0,.18) inset}
+.rank .pill span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank .v{justify-content:space-between;gap:14px}
+.rank .v .cu{color:var(--muted);font-weight:700}
+.rank .v .cn{margin-left:auto;text-align:right}
 </style>
 </head>
 <body>
@@ -1457,13 +1491,17 @@ function figPct(ctx,x,y,fig,pct,o){
   ctx.font=fP; ctx.fillStyle=cP; ctx.fillText(pct,x0+wF+wS,y); ctx.font=f0;
 }
 /* value + % shown as two tidy right-aligned columns at the right edge of the chart */
-function colsPad(mctx,figs,pcs){ const f0=mctx.font, fP=f0.replace(/^\d+\s/,'800 '); let wF=0,wP=0;
-  figs.forEach(t=>{ wF=Math.max(wF,mctx.measureText(t).width); }); mctx.font=fP; pcs.forEach(t=>{ wP=Math.max(wP,mctx.measureText(t).width); }); mctx.font=f0;
-  return {wF,wP,pad:Math.ceil(20+wF+18+wP+6)}; }
+function colsPad(mctx,figs,pcs,unit){ const f0=mctx.font, fP=f0.replace(/^\d+\s/,'800 '); let wN=0,wP=0;
+  figs.forEach(t=>{ wN=Math.max(wN,mctx.measureText(t).width); }); const wU=unit?mctx.measureText(unit).width+16:0;
+  mctx.font=fP; pcs.forEach(t=>{ wP=Math.max(wP,mctx.measureText(t).width); }); mctx.font=f0;
+  const wF=wU+wN; return {wF,wP,unit:unit||'',pad:Math.ceil(20+wF+18+wP+6)}; }
 function drawCols(ctx,xRight,cp,items){
-  const dk=matchMedia('(prefers-color-scheme: dark)').matches, f0=ctx.font, fP=f0.replace(/^\d+\s/,'800 '), xF=xRight+20+cp.wF, xP=xF+18+cp.wP;
-  ctx.textAlign='right'; ctx.textBaseline='middle';
-  items.forEach(it=>{ if(it.fig==null) return; ctx.font=f0; ctx.fillStyle=dk?'#e7eee9':'#0f2a43'; ctx.fillText(it.fig,xF,it.y); ctx.font=fP; ctx.fillStyle=dk?'#FDBA74':'#C2410C'; ctx.fillText(it.pct,xP,it.y); });
+  const dk=matchMedia('(prefers-color-scheme: dark)').matches, f0=ctx.font, fP=f0.replace(/^\d+\s/,'800 '), x0=xRight+20, xF=x0+cp.wF, xP=xF+18+cp.wP;
+  ctx.textBaseline='middle';
+  items.forEach(it=>{ if(it.fig==null) return; ctx.font=f0; ctx.fillStyle=dk?'#e7eee9':'#0f2a43';
+    if(cp.unit){ ctx.textAlign='left'; ctx.fillText(cp.unit,x0,it.y); }          /* BDT: fixed at the left of the value column */
+    ctx.textAlign='right'; ctx.fillText(it.fig,xF,it.y);
+    ctx.font=fP; ctx.fillStyle=dk?'#FDBA74':'#C2410C'; ctx.fillText(it.pct,xP,it.y); });
   ctx.font=f0; }
 const CUST_PAL=['#1D3557','#2A6F97','#468FAF','#61A5C2','#89C2D9','#A9D6E5','#BEE9E8','#D5F0EE'];
 const ICON={
@@ -1596,7 +1634,7 @@ function renderCharts(){
         ctx.fillStyle=ink; ctx.fillText(fit(c.k,pillW-r-24),x0+r+14,y); });
       ctx.restore(); }};
     if(isV){
-      const figs=rk.map(c=>'BDT '+fmt(c.s)), pcs=rk.map(c=>pc1(c.s,totS)), cpS=colsPad(mctx,figs,pcs), padS=cpS.pad;
+      const figs=rk.map(c=>fmt(c.s)), pcs=rk.map(c=>pc1(c.s,totS)), cpS=colsPad(mctx,figs,pcs,'BDT'), padS=cpS.pad;
       const lbl={id:'custLbl',afterDatasetsDraw(ch){ const ctx=ch.ctx; ctx.save(); ctx.font=pf; drawCols(ctx,ch.chartArea.right,cpS,ch.getDatasetMeta(0).data.map((el,i)=>({y:el.y,fig:figs[i],pct:pcs[i]}))); ctx.restore(); }};
       mk('c4',{type:'bar',plugins:[pill,lbl],data:{labels:rk.map(x=>x.k),datasets:[{label:'Sales value',data:rk.map(x=>x.s),backgroundColor:dots}]},
         options:{...base,indexAxis:'y',layout:{padding:{right:padS}},plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' '+money(c.raw)+' ('+pc1(c.raw,totS)+' of total sales)'}}},
@@ -1605,7 +1643,7 @@ function renderCharts(){
     } else {
       const prods=[...new Set(rk.flatMap(c=>c.rows.map(d=>d.item)))].map(p=>({p,w:sum(rk.flatMap(c=>c.rows.filter(d=>d.item===p)),'sw')/1000})).sort((a,b)=>b.w-a.w).map(x=>x.p);
       const mtOf=(c,p)=>sum(c.rows.filter(d=>d.item===p),'sw')/1000, figsW=rk.map(c=>fmt(c.w,2)+' MT'), pcsW=rk.map(c=>pc1(c.w,totW)), cpW=colsPad(mctx,figsW,pcsW), padW=cpW.pad;
-      const wl={id:'custWLbl',afterDatasetsDraw(ch){ const ctx=ch.ctx, xs=ch.scales.x; ctx.save(); ctx.font='600 '+(narrow?10.5:11.5)+'px '+fam; ctx.textBaseline='middle';
+      const wl={id:'custWLbl',afterDatasetsDraw(ch){ const ctx=ch.ctx; ctx.save(); ctx.font='600 '+(narrow?10.5:11.5)+'px '+fam; ctx.textBaseline='middle';
         ch.data.datasets.forEach((ds,di)=>ch.getDatasetMeta(di).data.forEach((el,i)=>{ const v=ds.data[i]; if(!v) return; const t=fmt(v,1), w=el.x-el.base; if(w<ctx.measureText(t).width+10) return;
           ctx.textAlign='center'; ctx.fillStyle=lum(ds.backgroundColor)>0.6?'#1b2410':'#fff'; ctx.fillText(t,el.base+w/2,el.y); }));
         ctx.font=pf; drawCols(ctx,ch.chartArea.right,cpW,ch.getDatasetMeta(0).data.map((el,i)=>({y:el.y,fig:rk[i].w?figsW[i]:null,pct:pcsW[i]}))); ctx.restore(); }};
@@ -2441,7 +2479,7 @@ function renderPurch(nrows){
         ctx.fillStyle=ink; ctx.fillText(fit(c.k,pillW-r-24),x0+r+14,y); });
       ctx.restore(); }};
     if(isV){
-      const figs=rk.map(c=>'BDT '+fmt(c.amt)), pcs=rk.map(c=>pc1(c.amt,ta)), cpS=colsPad(mctx,figs,pcs), padS=cpS.pad;
+      const figs=rk.map(c=>fmt(c.amt)), pcs=rk.map(c=>pc1(c.amt,ta)), cpS=colsPad(mctx,figs,pcs,'BDT'), padS=cpS.pad;
       const lbl={id:'supLbl',afterDatasetsDraw(ch){ const ctx=ch.ctx; ctx.save(); ctx.font=pfS; drawCols(ctx,ch.chartArea.right,cpS,ch.getDatasetMeta(0).data.map((el,i)=>({y:el.y,fig:figs[i],pct:pcs[i]}))); ctx.restore(); }};
       mk('puC4',{type:'bar',plugins:[pill,lbl],data:{labels:rk.map(x=>x.k),datasets:[{label:'Purchase value',data:rk.map(x=>x.amt),backgroundColor:dots}]},
         options:{...base,indexAxis:'y',layout:{padding:{right:padS}},plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' '+money(c.raw)+' ('+pc1(c.raw,ta)+' of total purchase)'}}},
@@ -2450,7 +2488,7 @@ function renderPurch(nrows){
     } else {
       const prods=[...new Set(rk.flatMap(c=>c.rows.map(d=>d.item)))].map(p=>({p,w:sum(rk.flatMap(c=>c.rows.filter(d=>d.item===p)),'qty')/U})).sort((a,b)=>b.w-a.w).map(x=>x.p);
       const mtOf=(c,p)=>sum(c.rows.filter(d=>d.item===p),'qty')/U, figsW=rk.map(c=>fmt(c.qty,2)+' MT'), pcsW=rk.map(c=>pc1(c.qty,totM)), cpW=colsPad(mctx,figsW,pcsW), padW=cpW.pad;
-      const wl={id:'supWLbl',afterDatasetsDraw(ch){ const ctx=ch.ctx, xs=ch.scales.x; ctx.save(); ctx.font='600 '+(nw?10.5:11.5)+'px '+fam; ctx.textBaseline='middle';
+      const wl={id:'supWLbl',afterDatasetsDraw(ch){ const ctx=ch.ctx; ctx.save(); ctx.font='600 '+(nw?10.5:11.5)+'px '+fam; ctx.textBaseline='middle';
         ch.data.datasets.forEach((ds,di)=>ch.getDatasetMeta(di).data.forEach((el,i)=>{ const v=ds.data[i]; if(!v) return; const t=fmt(v,1), w=el.x-el.base; if(w<ctx.measureText(t).width+10) return;
           ctx.textAlign='center'; ctx.fillStyle=lum(ds.backgroundColor)>0.6?'#1b2410':'#fff'; ctx.fillText(t,el.base+w/2,el.y); }));
         ctx.font=pfS; drawCols(ctx,ch.chartArea.right,cpW,ch.getDatasetMeta(0).data.map((el,i)=>({y:el.y,fig:rk[i].qty?figsW[i]:null,pct:pcsW[i]}))); ctx.restore(); }};
