@@ -1443,6 +1443,19 @@ const PROD_COLORS=[   /* order matters: most specific names first. Every product
   [/broken/i,'#F4D35E'],                                   /* Broken Rice - pale yellow */
   [/dorb|bran/i,'#3E7CB1']                                 /* DORB - blue */
 ];
+/* Top customers / suppliers: 10 distinct colours (none close to the green header), grey for "Others" */
+const RANK_PAL=['#2563EB','#F59E0B','#7C3AED','#E11D48','#0D9488','#EA580C','#0EA5E9','#C026D3','#92400E','#1E3A8A'], RANK_OTH='#9AA5B1';
+/* "BDT 1,019,722,865 · 85.8%": the figure and the % are drawn in two different colours */
+function figPct(ctx,x,y,fig,pct,o){
+  const dk=matchMedia('(prefers-color-scheme: dark)').matches, f0=ctx.font, fP=f0.replace(/^\d+\s/,'800 ');
+  const wF=ctx.measureText(fig).width, wS=ctx.measureText(' · ').width; ctx.font=fP; const wP=ctx.measureText(pct).width; ctx.font=f0;
+  let cF,cS,cP;
+  if(o.inside){ cF=o.light?'#1b2410':'#ffffff'; cS=o.light?'#5b6b4d':'rgba(255,255,255,.75)'; cP=o.light?'#9A3412':'#FFE08A'; }
+  else { cF=dk?'#e7eee9':'#0f2a43'; cS=dk?'#9aaa9f':'#8a97a3'; cP=dk?'#FDBA74':'#C2410C'; }
+  const x0=o.align==='right'?x-(wF+wS+wP):x; ctx.textAlign='left';
+  ctx.fillStyle=cF; ctx.fillText(fig,x0,y); ctx.fillStyle=cS; ctx.fillText(' · ',x0+wF,y);
+  ctx.font=fP; ctx.fillStyle=cP; ctx.fillText(pct,x0+wF+wS,y); ctx.font=f0;
+}
 const CUST_PAL=['#1D3557','#2A6F97','#468FAF','#61A5C2','#89C2D9','#A9D6E5','#BEE9E8','#D5F0EE'];
 const ICON={
   scale:'<path d="M12 3v18M7 21h10M5 7h14"/><path d="M5 7l-3 7a3.5 3.5 0 007 0zM19 7l-3 7a3.5 3.5 0 007 0z"/>',
@@ -1548,7 +1561,7 @@ function renderCharts(){
               y:{stacked:true,title:axT(c3v?'Sales Value (BDT)':'Metric Ton (MT)'),grid:{color:dark?'#2a3830':'#CBD5E1'},ticks:{callback:v=>c3v?(v>=1e7?fmt(v/1e7,Number.isInteger(v/1e7)?0:1)+' Cr':v>=1e5?fmt(v/1e5,Number.isInteger(v/1e5)?0:1)+' L':v):fmt(v,0)}}}}});
 
   /* Top customers: ONE panel, two options - Value (BDT) / Weight (MT). Top 8, each with its % of the total. */
-  const SUPN=8, totS=sum(VIEW,'sales'), totW=sum(VIEW,'sw')/1000, pc1=(v,t)=>(t>0?fmt(v/t*100,1):'0.0')+'%';
+  const SUPN=10, totS=sum(VIEW,'sales'), totW=sum(VIEW,'sw')/1000, pc1=(v,t)=>(t>0?fmt(v/t*100,1):'0.0')+'%';
   const custAll=[...group(VIEW,d=>d.cust)].map(([k,v])=>({k,s:sum(v,'sales'),w:sum(v,'sw')/1000,rows:v}));
   const fam=Chart.defaults.font.family, pf='600 '+(narrow?11:12.5)+'px '+fam;
   const softC=cs.getPropertyValue('--soft').trim(), lineC=cs.getPropertyValue('--line').trim();
@@ -1557,8 +1570,9 @@ function renderCharts(){
     $('custV').classList.toggle('on',isV); $('custM').classList.toggle('on',!isV);
     $('c4T').textContent=isV?'Top customers by sales value':'Top customers by supply weight (MT)';
     $('c4tot').textContent=isV?'Total Sales '+money(totS).replace(/ Cr$/,' Crore'):'Total Supply '+fmt(totW,2)+' MT';
-    const rk=[...custAll].sort((a,b)=>isV?b.s-a.s:b.w-a.w).slice(0,SUPN);
-    const dots=rk.map((x,i)=>gcol(i));
+    const ranked=[...custAll].sort((a,b)=>isV?b.s-a.s:b.w-a.w), rk=ranked.slice(0,SUPN);
+    if(ranked.length>SUPN){ const rest=ranked.slice(SUPN); rk.push({k:'Others ('+rest.length+')',s:sum(rest,'s'),w:sum(rest,'w'),rows:rest.flatMap(x=>x.rows),oth:true}); }   /* the remaining customers together */
+    const dots=rk.map((x,i)=>x.oth?RANK_OTH:RANK_PAL[i%RANK_PAL.length]);
     const mctx=document.createElement('canvas').getContext('2d'); mctx.font=pf;
     const pillW=Math.min(narrow?125:210,Math.max(70,...rk.map(x=>mctx.measureText(x.k).width))+44);
     const pill={id:'custPill',afterDatasetsDraw(ch){
@@ -1576,8 +1590,8 @@ function renderCharts(){
       const txt=v=>'BDT '+fmt(v)+' · '+pc1(v,totS), padS=Math.ceil(Math.max(0,...rk.map(c=>mctx.measureText(txt(c.s)).width)))+14;
       const lbl={id:'custLbl',afterDatasetsDraw(ch){ const ctx=ch.ctx, ds=ch.data.datasets[0]; ctx.save(); ctx.font=pf; ctx.textBaseline='middle';
         ch.getDatasetMeta(0).data.forEach((el,i)=>{ const v=ds.data[i]; if(!v) return; const t=txt(v), w=ctx.measureText(t).width;
-          if(el.x-el.base>=w+18){ ctx.textAlign='right'; ctx.fillStyle=lum(ds.backgroundColor[i])>0.6?'#1b2410':'#fff'; ctx.fillText(t,el.x-9,el.y); }
-          else { ctx.textAlign='left'; ctx.fillStyle=ink; ctx.fillText(t,el.x+8,el.y); } }); ctx.restore(); }};
+          if(el.x-el.base>=w+18) figPct(ctx,el.x-9,el.y,'BDT '+fmt(v),pc1(v,totS),{align:'right',inside:true,light:lum(ds.backgroundColor[i])>0.6});
+          else figPct(ctx,el.x+8,el.y,'BDT '+fmt(v),pc1(v,totS),{align:'left',inside:false}); }); ctx.restore(); }};
       mk('c4',{type:'bar',plugins:[pill,lbl],data:{labels:rk.map(x=>x.k),datasets:[{label:'Sales value',data:rk.map(x=>x.s),backgroundColor:dots}]},
         options:{...base,indexAxis:'y',layout:{padding:{right:padS}},plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' '+money(c.raw)+' ('+pc1(c.raw,totS)+' of total sales)'}}},
           scales:{y:{title:axT('Customer'),ticks:{display:false},afterFit(sc){ sc.width=pillW+36; }},
@@ -1588,8 +1602,8 @@ function renderCharts(){
       const wl={id:'custWLbl',afterDatasetsDraw(ch){ const ctx=ch.ctx, xs=ch.scales.x; ctx.save(); ctx.font='600 '+(narrow?10.5:11.5)+'px '+fam; ctx.textBaseline='middle';
         ch.data.datasets.forEach((ds,di)=>ch.getDatasetMeta(di).data.forEach((el,i)=>{ const v=ds.data[i]; if(!v) return; const t=fmt(v,1), w=el.x-el.base; if(w<ctx.measureText(t).width+10) return;
           ctx.textAlign='center'; ctx.fillStyle=lum(ds.backgroundColor)>0.6?'#1b2410':'#fff'; ctx.fillText(t,el.base+w/2,el.y); }));
-        ctx.font=pf; ctx.textAlign='left'; ctx.fillStyle=ink;
-        rk.forEach((c,i)=>{ const el=ch.getDatasetMeta(0).data[i]; if(!el||!c.w) return; ctx.fillText(txtW(c.w),xs.getPixelForValue(c.w)+8,el.y); }); ctx.restore(); }};
+        ctx.font=pf;
+        rk.forEach((c,i)=>{ const el=ch.getDatasetMeta(0).data[i]; if(!el||!c.w) return; figPct(ctx,xs.getPixelForValue(c.w)+8,el.y,fmt(c.w,2)+' MT',pc1(c.w,totW),{align:'left',inside:false}); }); ctx.restore(); }};
       mk('c4',{type:'bar',plugins:[pill,wl],data:{labels:rk.map(x=>x.k),datasets:prods.map(p=>({label:p,data:rk.map(c=>+mtOf(c,p).toFixed(2)),backgroundColor:pOf(p),stack:'w'}))},
         options:{...base,indexAxis:'y',layout:{padding:{right:padW}},plugins:{legend:{display:true,position:'bottom',labels:{usePointStyle:true,boxWidth:9,boxHeight:9,color:ink,font:{size:narrow?10.5:12,weight:'600'}}},
             tooltip:{callbacks:{label:c=>{ const cu=rk[c.dataIndex]; return ' '+c.dataset.label+': '+fmt(c.raw,2)+' MT ('+pc1(c.raw,cu.w)+' of this customer)'; },
@@ -2397,7 +2411,7 @@ function renderPurch(nrows){
   /* suppliers: top 9 + Others, each with its own colour key, and a Top Supplier card */
   const supAll=[...group(R.filter(d=>d.party),d=>d.party)].map(([k,v])=>({k,amt:sum(v,'amt'),qty:sum(v,'qty')/U})).sort((a,b)=>hasA?b.amt-a.amt:b.qty-a.qty);
   $('puG4').classList.toggle('hidden',!supAll.length);
-  const SUPN=8, fam=Chart.defaults.font.family, softC=cs.getPropertyValue('--soft').trim(), lineC=cs.getPropertyValue('--line').trim();
+  const SUPN=10, fam=Chart.defaults.font.family, softC=cs.getPropertyValue('--soft').trim(), lineC=cs.getPropertyValue('--line').trim();
   const pc1=(v,t)=>(t>0?fmt(v/t*100,1):'0.0')+'%';
   const drawSup=()=>{
     if(!supAll.length) return;
@@ -2405,8 +2419,9 @@ function renderPurch(nrows){
     $('puSTog').classList.toggle('hidden',!(hasA&&hasQ)); $('puSv').classList.toggle('on',isV); $('puSm').classList.toggle('on',!isV);
     $('puC4T').textContent=isV?'Supplier-wise purchase value (BDT)':'Supplier-wise purchase weight (MT)';
     $('puc4tot').textContent=isV?'Total '+money(ta).replace(/ Cr$/,' Crore'):'Total '+fmt(totM,2)+' MT';
-    const rk=[...supAll].sort((a,b)=>isV?b.amt-a.amt:b.qty-a.qty).slice(0,SUPN).map(x=>({k:x.k,amt:x.amt,qty:x.qty,rows:R.filter(d=>d.party===x.k)}));
-    const dots=rk.map((x,i)=>pcol(i)), pfS='600 '+(nw?11:12.5)+'px '+fam;
+    const ranked=[...supAll].sort((a,b)=>isV?b.amt-a.amt:b.qty-a.qty), rk=ranked.slice(0,SUPN).map(x=>({k:x.k,amt:x.amt,qty:x.qty,rows:R.filter(d=>d.party===x.k)}));
+    if(ranked.length>SUPN){ const rest=ranked.slice(SUPN), names=new Set(rest.map(x=>x.k)); rk.push({k:'Others ('+rest.length+')',amt:sum(rest,'amt'),qty:sum(rest,'qty'),rows:R.filter(d=>names.has(d.party)),oth:true}); }   /* the remaining suppliers together */
+    const dots=rk.map((x,i)=>x.oth?RANK_OTH:RANK_PAL[i%RANK_PAL.length]), pfS='600 '+(nw?11:12.5)+'px '+fam;
     const mctx=document.createElement('canvas').getContext('2d'); mctx.font=pfS;
     const pillW=Math.min(nw?125:210,Math.max(70,...rk.map(x=>mctx.measureText(x.k).width))+44);
     const pill={id:'supPill',afterDatasetsDraw(ch){
@@ -2424,8 +2439,8 @@ function renderPurch(nrows){
       const txt=v=>'BDT '+fmt(v)+' · '+pc1(v,ta), padS=Math.ceil(Math.max(0,...rk.map(c=>mctx.measureText(txt(c.amt)).width)))+14;
       const lbl={id:'supLbl',afterDatasetsDraw(ch){ const ctx=ch.ctx, ds=ch.data.datasets[0]; ctx.save(); ctx.font=pfS; ctx.textBaseline='middle';
         ch.getDatasetMeta(0).data.forEach((el,i)=>{ const v=ds.data[i]; if(!v) return; const t=txt(v), w=ctx.measureText(t).width;
-          if(el.x-el.base>=w+18){ ctx.textAlign='right'; ctx.fillStyle=lum(ds.backgroundColor[i])>0.6?'#1b2410':'#fff'; ctx.fillText(t,el.x-9,el.y); }
-          else { ctx.textAlign='left'; ctx.fillStyle=ink; ctx.fillText(t,el.x+8,el.y); } }); ctx.restore(); }};
+          if(el.x-el.base>=w+18) figPct(ctx,el.x-9,el.y,'BDT '+fmt(v),pc1(v,ta),{align:'right',inside:true,light:lum(ds.backgroundColor[i])>0.6});
+          else figPct(ctx,el.x+8,el.y,'BDT '+fmt(v),pc1(v,ta),{align:'left',inside:false}); }); ctx.restore(); }};
       mk('puC4',{type:'bar',plugins:[pill,lbl],data:{labels:rk.map(x=>x.k),datasets:[{label:'Purchase value',data:rk.map(x=>x.amt),backgroundColor:dots}]},
         options:{...base,indexAxis:'y',layout:{padding:{right:padS}},plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' '+money(c.raw)+' ('+pc1(c.raw,ta)+' of total purchase)'}}},
           scales:{y:{title:ax('Supplier'),ticks:{display:false},afterFit(sc){ sc.width=pillW+36; }},
@@ -2436,8 +2451,8 @@ function renderPurch(nrows){
       const wl={id:'supWLbl',afterDatasetsDraw(ch){ const ctx=ch.ctx, xs=ch.scales.x; ctx.save(); ctx.font='600 '+(nw?10.5:11.5)+'px '+fam; ctx.textBaseline='middle';
         ch.data.datasets.forEach((ds,di)=>ch.getDatasetMeta(di).data.forEach((el,i)=>{ const v=ds.data[i]; if(!v) return; const t=fmt(v,1), w=el.x-el.base; if(w<ctx.measureText(t).width+10) return;
           ctx.textAlign='center'; ctx.fillStyle=lum(ds.backgroundColor)>0.6?'#1b2410':'#fff'; ctx.fillText(t,el.base+w/2,el.y); }));
-        ctx.font=pfS; ctx.textAlign='left'; ctx.fillStyle=ink;
-        rk.forEach((c,i)=>{ const el=ch.getDatasetMeta(0).data[i]; if(!el||!c.qty) return; ctx.fillText(txtW(c.qty),xs.getPixelForValue(c.qty)+8,el.y); }); ctx.restore(); }};
+        ctx.font=pfS;
+        rk.forEach((c,i)=>{ const el=ch.getDatasetMeta(0).data[i]; if(!el||!c.qty) return; figPct(ctx,xs.getPixelForValue(c.qty)+8,el.y,fmt(c.qty,2)+' MT',pc1(c.qty,totM),{align:'left',inside:false}); }); ctx.restore(); }};
       mk('puC4',{type:'bar',plugins:[pill,wl],data:{labels:rk.map(x=>x.k),datasets:prods.map(p=>({label:p,data:rk.map(c=>+mtOf(c,p).toFixed(2)),backgroundColor:colOf(p),stack:'w'}))},
         options:{...base,indexAxis:'y',layout:{padding:{right:padW}},plugins:{legend:{display:true,position:'bottom',labels:{usePointStyle:true,boxWidth:9,boxHeight:9,color:ink,font:{size:nw?10.5:12,weight:'600'}}},
             tooltip:{callbacks:{label:c=>{ const cu=rk[c.dataIndex]; return ' '+c.dataset.label+': '+fmt(c.raw,2)+' MT ('+pc1(c.raw,cu.qty)+' of this supplier)'; },
