@@ -1456,6 +1456,15 @@ function figPct(ctx,x,y,fig,pct,o){
   ctx.fillStyle=cF; ctx.fillText(fig,x0,y); ctx.fillStyle=cS; ctx.fillText(' · ',x0+wF,y);
   ctx.font=fP; ctx.fillStyle=cP; ctx.fillText(pct,x0+wF+wS,y); ctx.font=f0;
 }
+/* value + % shown as two tidy right-aligned columns at the right edge of the chart */
+function colsPad(mctx,figs,pcs){ const f0=mctx.font, fP=f0.replace(/^\d+\s/,'800 '); let wF=0,wP=0;
+  figs.forEach(t=>{ wF=Math.max(wF,mctx.measureText(t).width); }); mctx.font=fP; pcs.forEach(t=>{ wP=Math.max(wP,mctx.measureText(t).width); }); mctx.font=f0;
+  return {wF,wP,pad:Math.ceil(20+wF+18+wP+6)}; }
+function drawCols(ctx,xRight,cp,items){
+  const dk=matchMedia('(prefers-color-scheme: dark)').matches, f0=ctx.font, fP=f0.replace(/^\d+\s/,'800 '), xF=xRight+20+cp.wF, xP=xF+18+cp.wP;
+  ctx.textAlign='right'; ctx.textBaseline='middle';
+  items.forEach(it=>{ if(it.fig==null) return; ctx.font=f0; ctx.fillStyle=dk?'#e7eee9':'#0f2a43'; ctx.fillText(it.fig,xF,it.y); ctx.font=fP; ctx.fillStyle=dk?'#FDBA74':'#C2410C'; ctx.fillText(it.pct,xP,it.y); });
+  ctx.font=f0; }
 const CUST_PAL=['#1D3557','#2A6F97','#468FAF','#61A5C2','#89C2D9','#A9D6E5','#BEE9E8','#D5F0EE'];
 const ICON={
   scale:'<path d="M12 3v18M7 21h10M5 7h14"/><path d="M5 7l-3 7a3.5 3.5 0 007 0zM19 7l-3 7a3.5 3.5 0 007 0z"/>',
@@ -1587,23 +1596,19 @@ function renderCharts(){
         ctx.fillStyle=ink; ctx.fillText(fit(c.k,pillW-r-24),x0+r+14,y); });
       ctx.restore(); }};
     if(isV){
-      const txt=v=>'BDT '+fmt(v)+' · '+pc1(v,totS), padS=Math.ceil(Math.max(0,...rk.map(c=>mctx.measureText(txt(c.s)).width)))+14;
-      const lbl={id:'custLbl',afterDatasetsDraw(ch){ const ctx=ch.ctx, ds=ch.data.datasets[0]; ctx.save(); ctx.font=pf; ctx.textBaseline='middle';
-        ch.getDatasetMeta(0).data.forEach((el,i)=>{ const v=ds.data[i]; if(!v) return; const t=txt(v), w=ctx.measureText(t).width;
-          if(el.x-el.base>=w+18) figPct(ctx,el.x-9,el.y,'BDT '+fmt(v),pc1(v,totS),{align:'right',inside:true,light:lum(ds.backgroundColor[i])>0.6});
-          else figPct(ctx,el.x+8,el.y,'BDT '+fmt(v),pc1(v,totS),{align:'left',inside:false}); }); ctx.restore(); }};
+      const figs=rk.map(c=>'BDT '+fmt(c.s)), pcs=rk.map(c=>pc1(c.s,totS)), cpS=colsPad(mctx,figs,pcs), padS=cpS.pad;
+      const lbl={id:'custLbl',afterDatasetsDraw(ch){ const ctx=ch.ctx; ctx.save(); ctx.font=pf; drawCols(ctx,ch.chartArea.right,cpS,ch.getDatasetMeta(0).data.map((el,i)=>({y:el.y,fig:figs[i],pct:pcs[i]}))); ctx.restore(); }};
       mk('c4',{type:'bar',plugins:[pill,lbl],data:{labels:rk.map(x=>x.k),datasets:[{label:'Sales value',data:rk.map(x=>x.s),backgroundColor:dots}]},
         options:{...base,indexAxis:'y',layout:{padding:{right:padS}},plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' '+money(c.raw)+' ('+pc1(c.raw,totS)+' of total sales)'}}},
           scales:{y:{title:axT('Customer'),ticks:{display:false},afterFit(sc){ sc.width=pillW+36; }},
                   x:{title:axT('Sales Value (BDT)'),ticks:{maxTicksLimit:6,callback:v=>v>=1e7?fmt(v/1e7,Number.isInteger(v/1e7)?0:1)+' Cr':v>=1e5?fmt(v/1e5,Number.isInteger(v/1e5)?0:1)+' L':v}}}}});
     } else {
       const prods=[...new Set(rk.flatMap(c=>c.rows.map(d=>d.item)))].map(p=>({p,w:sum(rk.flatMap(c=>c.rows.filter(d=>d.item===p)),'sw')/1000})).sort((a,b)=>b.w-a.w).map(x=>x.p);
-      const mtOf=(c,p)=>sum(c.rows.filter(d=>d.item===p),'sw')/1000, txtW=v=>fmt(v,2)+' MT · '+pc1(v,totW), padW=Math.ceil(Math.max(0,...rk.map(c=>mctx.measureText(txtW(c.w)).width)))+14;
+      const mtOf=(c,p)=>sum(c.rows.filter(d=>d.item===p),'sw')/1000, figsW=rk.map(c=>fmt(c.w,2)+' MT'), pcsW=rk.map(c=>pc1(c.w,totW)), cpW=colsPad(mctx,figsW,pcsW), padW=cpW.pad;
       const wl={id:'custWLbl',afterDatasetsDraw(ch){ const ctx=ch.ctx, xs=ch.scales.x; ctx.save(); ctx.font='600 '+(narrow?10.5:11.5)+'px '+fam; ctx.textBaseline='middle';
         ch.data.datasets.forEach((ds,di)=>ch.getDatasetMeta(di).data.forEach((el,i)=>{ const v=ds.data[i]; if(!v) return; const t=fmt(v,1), w=el.x-el.base; if(w<ctx.measureText(t).width+10) return;
           ctx.textAlign='center'; ctx.fillStyle=lum(ds.backgroundColor)>0.6?'#1b2410':'#fff'; ctx.fillText(t,el.base+w/2,el.y); }));
-        ctx.font=pf;
-        rk.forEach((c,i)=>{ const el=ch.getDatasetMeta(0).data[i]; if(!el||!c.w) return; figPct(ctx,xs.getPixelForValue(c.w)+8,el.y,fmt(c.w,2)+' MT',pc1(c.w,totW),{align:'left',inside:false}); }); ctx.restore(); }};
+        ctx.font=pf; drawCols(ctx,ch.chartArea.right,cpW,ch.getDatasetMeta(0).data.map((el,i)=>({y:el.y,fig:rk[i].w?figsW[i]:null,pct:pcsW[i]}))); ctx.restore(); }};
       mk('c4',{type:'bar',plugins:[pill,wl],data:{labels:rk.map(x=>x.k),datasets:prods.map(p=>({label:p,data:rk.map(c=>+mtOf(c,p).toFixed(2)),backgroundColor:pOf(p),stack:'w'}))},
         options:{...base,indexAxis:'y',layout:{padding:{right:padW}},plugins:{legend:{display:true,position:'bottom',labels:{usePointStyle:true,boxWidth:9,boxHeight:9,color:ink,font:{size:narrow?10.5:12,weight:'600'}}},
             tooltip:{callbacks:{label:c=>{ const cu=rk[c.dataIndex]; return ' '+c.dataset.label+': '+fmt(c.raw,2)+' MT ('+pc1(c.raw,cu.w)+' of this customer)'; },
@@ -2436,23 +2441,19 @@ function renderPurch(nrows){
         ctx.fillStyle=ink; ctx.fillText(fit(c.k,pillW-r-24),x0+r+14,y); });
       ctx.restore(); }};
     if(isV){
-      const txt=v=>'BDT '+fmt(v)+' · '+pc1(v,ta), padS=Math.ceil(Math.max(0,...rk.map(c=>mctx.measureText(txt(c.amt)).width)))+14;
-      const lbl={id:'supLbl',afterDatasetsDraw(ch){ const ctx=ch.ctx, ds=ch.data.datasets[0]; ctx.save(); ctx.font=pfS; ctx.textBaseline='middle';
-        ch.getDatasetMeta(0).data.forEach((el,i)=>{ const v=ds.data[i]; if(!v) return; const t=txt(v), w=ctx.measureText(t).width;
-          if(el.x-el.base>=w+18) figPct(ctx,el.x-9,el.y,'BDT '+fmt(v),pc1(v,ta),{align:'right',inside:true,light:lum(ds.backgroundColor[i])>0.6});
-          else figPct(ctx,el.x+8,el.y,'BDT '+fmt(v),pc1(v,ta),{align:'left',inside:false}); }); ctx.restore(); }};
+      const figs=rk.map(c=>'BDT '+fmt(c.amt)), pcs=rk.map(c=>pc1(c.amt,ta)), cpS=colsPad(mctx,figs,pcs), padS=cpS.pad;
+      const lbl={id:'supLbl',afterDatasetsDraw(ch){ const ctx=ch.ctx; ctx.save(); ctx.font=pfS; drawCols(ctx,ch.chartArea.right,cpS,ch.getDatasetMeta(0).data.map((el,i)=>({y:el.y,fig:figs[i],pct:pcs[i]}))); ctx.restore(); }};
       mk('puC4',{type:'bar',plugins:[pill,lbl],data:{labels:rk.map(x=>x.k),datasets:[{label:'Purchase value',data:rk.map(x=>x.amt),backgroundColor:dots}]},
         options:{...base,indexAxis:'y',layout:{padding:{right:padS}},plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' '+money(c.raw)+' ('+pc1(c.raw,ta)+' of total purchase)'}}},
           scales:{y:{title:ax('Supplier'),ticks:{display:false},afterFit(sc){ sc.width=pillW+36; }},
                   x:{title:ax('Purchase Value (BDT)'),ticks:{maxTicksLimit:6,callback:v=>v>=1e7?fmt(v/1e7,Number.isInteger(v/1e7)?0:1)+' Cr':v>=1e5?fmt(v/1e5,Number.isInteger(v/1e5)?0:1)+' L':v}}}}});
     } else {
       const prods=[...new Set(rk.flatMap(c=>c.rows.map(d=>d.item)))].map(p=>({p,w:sum(rk.flatMap(c=>c.rows.filter(d=>d.item===p)),'qty')/U})).sort((a,b)=>b.w-a.w).map(x=>x.p);
-      const mtOf=(c,p)=>sum(c.rows.filter(d=>d.item===p),'qty')/U, txtW=v=>fmt(v,2)+' MT · '+pc1(v,totM), padW=Math.ceil(Math.max(0,...rk.map(c=>mctx.measureText(txtW(c.qty)).width)))+14;
+      const mtOf=(c,p)=>sum(c.rows.filter(d=>d.item===p),'qty')/U, figsW=rk.map(c=>fmt(c.qty,2)+' MT'), pcsW=rk.map(c=>pc1(c.qty,totM)), cpW=colsPad(mctx,figsW,pcsW), padW=cpW.pad;
       const wl={id:'supWLbl',afterDatasetsDraw(ch){ const ctx=ch.ctx, xs=ch.scales.x; ctx.save(); ctx.font='600 '+(nw?10.5:11.5)+'px '+fam; ctx.textBaseline='middle';
         ch.data.datasets.forEach((ds,di)=>ch.getDatasetMeta(di).data.forEach((el,i)=>{ const v=ds.data[i]; if(!v) return; const t=fmt(v,1), w=el.x-el.base; if(w<ctx.measureText(t).width+10) return;
           ctx.textAlign='center'; ctx.fillStyle=lum(ds.backgroundColor)>0.6?'#1b2410':'#fff'; ctx.fillText(t,el.base+w/2,el.y); }));
-        ctx.font=pfS;
-        rk.forEach((c,i)=>{ const el=ch.getDatasetMeta(0).data[i]; if(!el||!c.qty) return; figPct(ctx,xs.getPixelForValue(c.qty)+8,el.y,fmt(c.qty,2)+' MT',pc1(c.qty,totM),{align:'left',inside:false}); }); ctx.restore(); }};
+        ctx.font=pfS; drawCols(ctx,ch.chartArea.right,cpW,ch.getDatasetMeta(0).data.map((el,i)=>({y:el.y,fig:rk[i].qty?figsW[i]:null,pct:pcsW[i]}))); ctx.restore(); }};
       mk('puC4',{type:'bar',plugins:[pill,wl],data:{labels:rk.map(x=>x.k),datasets:prods.map(p=>({label:p,data:rk.map(c=>+mtOf(c,p).toFixed(2)),backgroundColor:colOf(p),stack:'w'}))},
         options:{...base,indexAxis:'y',layout:{padding:{right:padW}},plugins:{legend:{display:true,position:'bottom',labels:{usePointStyle:true,boxWidth:9,boxHeight:9,color:ink,font:{size:nw?10.5:12,weight:'600'}}},
             tooltip:{callbacks:{label:c=>{ const cu=rk[c.dataIndex]; return ' '+c.dataset.label+': '+fmt(c.raw,2)+' MT ('+pc1(c.raw,cu.qty)+' of this supplier)'; },
