@@ -1191,6 +1191,33 @@ const DEFAULT_TABS = genTabs();
 /* ---------- Helpers ---------- */
 const $ = id => document.getElementById(id);
 const fmt = (n,d=0) => Number(n).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+
+/* Pie % labels: big slices centred, small slices pushed toward the rim, then de-collided so no two labels ever touch */
+function drawPieLabels(ch, cols){
+  const ctx=ch.ctx, ds=ch.data.datasets[0], tot=ds.data.reduce((a,b)=>a+b,0); if(!tot) return;
+  const lumC=h=>{const n=parseInt(h.slice(1),16);return (0.299*(n>>16)+0.587*((n>>8)&255)+0.114*(n&255))/255;};
+  ctx.save(); ctx.font='700 14px '+Chart.defaults.font.family; ctx.textAlign='center'; ctx.textBaseline='middle';
+  const items=[];
+  ch.getDatasetMeta(0).data.forEach((el,i)=>{
+    const pc=ds.data[i]/tot*100; if(pc<6) return;
+    const p=el.getProps(['x','y','startAngle','endAngle','outerRadius'],true);
+    const mid=(p.startAngle+p.endAngle)/2, txt=fmt(pc,1)+'%', w=ctx.measureText(txt).width+4, h=18;
+    const f=pc>=30?0.58:0.76;
+    items.push({i,txt,w,h,mid,cx:p.x,cy:p.y,R:p.outerRadius,x:p.x+Math.cos(mid)*p.outerRadius*f,y:p.y+Math.sin(mid)*p.outerRadius*f,col:cols[i]});
+  });
+  for(let it=0;it<30;it++){ let moved=false;
+    for(let a=0;a<items.length;a++) for(let b=a+1;b<items.length;b++){
+      const A=items[a],B=items[b], ox=(A.w+B.w)/2+4-Math.abs(A.x-B.x), oy=(A.h+B.h)/2+4-Math.abs(A.y-B.y);
+      if(ox>0&&oy>0){ moved=true;
+        let dx=B.x-A.x, dy=B.y-A.y, d=Math.hypot(dx,dy)||1; dx/=d; dy/=d;
+        const push=Math.min(ox,oy)/2+1; A.x-=dx*push; A.y-=dy*push; B.x+=dx*push; B.y+=dy*push; }
+    }
+    items.forEach(A=>{ const dx=A.x-A.cx, dy=A.y-A.cy, d=Math.hypot(dx,dy), mx=A.R-Math.max(A.w,A.h)/2-3;
+      if(d>mx){ A.x=A.cx+dx/d*mx; A.y=A.cy+dy/d*mx; } });
+    if(!moved) break; }
+  items.forEach(A=>{ ctx.fillStyle=lumC(A.col)>0.55?'#1b2410':'#fff'; ctx.fillText(A.txt,A.x,A.y); });
+  ctx.restore();
+}
 const kv = v => String(v).replace(/ (Crore|Metric Ton|Lakh|Cr|MT)$/,' <small class="u">$1</small>');
 const kfull = v => String(v).replace(/ Cr$/,' Crore').replace(/ MT$/,' Metric Ton');   /* full forms for the big KPI numbers */
 const money = n => n>=1e7 ? 'BDT '+fmt(n/1e7,2)+' Cr' : n>=1e5 ? 'BDT '+fmt(n/1e5,2)+' Lakh' : 'BDT '+fmt(n);
@@ -1591,12 +1618,7 @@ function renderCharts(){
       } else { ctx.fillStyle=ink; ctx.textBaseline='bottom'; ctx.fillText(fmt(v,1),el.x,el.y-4); }
     })); ctx.restore();}});
   const colors=byItem.map((x,i)=>colorFor(x.k,i)), pOf=nm=>colorFor(nm,Math.max(0,byItem.findIndex(x=>x.k===nm))), totSales=byItem.reduce((a,x)=>a+x.sales,0)||1;
-  const pieIn={id:'pieIn',afterDatasetsDraw(ch){
-    const ctx=ch.ctx, ds=ch.data.datasets[0], tot=ds.data.reduce((a,b)=>a+b,0); if(!tot) return;
-    ctx.save(); ctx.font='700 14px '+Chart.defaults.font.family; ctx.textAlign='center'; ctx.textBaseline='middle';
-    ch.getDatasetMeta(0).data.forEach((el,i)=>{ const pc=ds.data[i]/tot*100; if(pc<6) return;
-      const pos=el.tooltipPosition(); ctx.fillStyle=lum(colors[i])>0.55?'#1b2410':'#fff'; ctx.fillText(fmt(pc,1)+'%',pos.x,pos.y); });
-    ctx.restore();}};
+  const pieIn={id:'pieIn',afterDatasetsDraw(ch){ drawPieLabels(ch,colors); }};
   mk('c1',{type:'pie',plugins:[pieIn],data:{labels:byItem.map(x=>x.k),datasets:[{data:byItem.map(x=>x.sales),backgroundColor:colors,borderColor:surf,borderWidth:3,hoverOffset:6}]},
     options:{...base,layout:{padding:10},plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>` ${c.label}: BDT ${fmt(c.raw)} (${fmt(c.raw/totSales*100,2)}%)`}}}}});
   const totalSales=sum(VIEW,'sales'), cr=v=>fmt(v/1e7,2)+' Cr';
@@ -2445,9 +2467,7 @@ function renderPurch(nrows){
   const wrapLbl=t=>{ const out=[],max=nw?10:14; let l=''; String(t).split(' ').forEach(x=>{ if(l&&(l+' '+x).length>max){ out.push(l); l=x; } else l=(l+' '+x).trim(); }); if(l) out.push(l); return out; };
   const barLbl={id:'puLbl',afterDatasetsDraw(ch){ const ctx=ch.ctx; ctx.save(); ctx.font='600 12.5px '+Chart.defaults.font.family; ctx.textAlign='center'; ctx.fillStyle=ink; ctx.textBaseline='bottom';
     ch.data.datasets.forEach((ds,di)=>ch.getDatasetMeta(di).data.forEach((el,i)=>{ const v=ds.data[i]; if(v) ctx.fillText(fmt(v,1),el.x,el.y-4); })); ctx.restore(); }};
-  const pieIn={id:'puPie',afterDatasetsDraw(ch){ const ctx=ch.ctx, ds=ch.data.datasets[0], tot=ds.data.reduce((a,b)=>a+b,0); if(!tot) return;
-    ctx.save(); ctx.font='700 14px '+Chart.defaults.font.family; ctx.textAlign='center'; ctx.textBaseline='middle';
-    ch.getDatasetMeta(0).data.forEach((el,i)=>{ const pc=ds.data[i]/tot*100; if(pc<6) return; const pos=el.tooltipPosition(); ctx.fillStyle=lum(colors[i])>0.55?'#1b2410':'#fff'; ctx.fillText(fmt(pc,1)+'%',pos.x,pos.y); }); ctx.restore(); }};
+  const pieIn={id:'puPie',afterDatasetsDraw(ch){ drawPieLabels(ch,colors); }};
   /* ---- Procurement dashboard: green bars, donut, supplier bars + top-supplier card, rate trend, stacked months ---- */
   const tot1=items.reduce((s,x)=>s+x[key],0)||1;
   const rrp=(c,x,y,w,h,r)=>{ c.beginPath(); c.moveTo(x+r,y); c.arcTo(x+w,y,x+w,y+h,r); c.arcTo(x+w,y+h,x,y+h,r); c.arcTo(x,y+h,x,y,r); c.arcTo(x,y,x+w,y,r); c.closePath(); };
@@ -2472,9 +2492,7 @@ function renderPurch(nrows){
   };
   $('puC1T').textContent=hasA?'Product-wise purchase value (BDT)':'Product-wise purchase share (MT)';
   const pieCol=items.map(x=>colOf(x.k)), crv=v=>hasA?crO(v):mtf(v)+' MT';
-  const pieInP={id:'puPieP',afterDatasetsDraw(ch){ const ctx=ch.ctx, ds=ch.data.datasets[0], tot=ds.data.reduce((a,b)=>a+b,0); if(!tot) return;
-    ctx.save(); ctx.font='700 14px '+Chart.defaults.font.family; ctx.textAlign='center'; ctx.textBaseline='middle';
-    ch.getDatasetMeta(0).data.forEach((el,i)=>{ const pc=ds.data[i]/tot*100; if(pc<6) return; const pos=el.tooltipPosition(); ctx.fillStyle=lum(pieCol[i])>0.55?'#1b2410':'#fff'; ctx.fillText(fmt(pc,1)+'%',pos.x,pos.y); }); ctx.restore(); }};
+  const pieInP={id:'puPieP',afterDatasetsDraw(ch){ drawPieLabels(ch,pieCol); }};
   mk('puC1',{type:'pie',plugins:[pieInP],data:{labels:items.map(x=>x.k),datasets:[{data:items.map(x=>x[key]),backgroundColor:pieCol,borderColor:surf,borderWidth:3,hoverOffset:6}]},
     options:{...base,layout:{padding:10},plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>` ${c.label}: ${hasA?'BDT '+fmt(c.raw):fmt(c.raw,2)+' MT'} (${fmt(c.raw/tot1*100,2)}%)`}}}}});
   $('puC1leg').innerHTML='<li class="hd"><span></span><span>Product</span><span class="r">'+(hasA?'Purchase (BDT)':'Quantity (MT)')+'</span><span class="r">Share</span></li>'
