@@ -51,6 +51,12 @@ html.auth-pending #authGate{display:flex}
 #authGate i{width:30px;height:30px;border-radius:50%;border:3px solid #ccd065;border-top-color:#658b2e;animation:agspin .8s linear infinite}
 #authGate a{color:#658b2e}
 @keyframes agspin{to{transform:rotate(360deg)}}
+
+/* Sales / Supply row: shorter cards so there is no big empty space under the pie + legend */
+@media (min-width:701px){
+  .plcard:has(#c2) .chart{height:290px;padding:8px 16px 10px}
+  .plcard:has(#c1) .piewrap .chart,.plcard .piewrap .chart:has(#c1){height:250px}
+}
 </style>
 <style>
 :root{
