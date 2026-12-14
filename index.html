@@ -57,6 +57,9 @@ html.auth-pending #authGate{display:flex}
   .plcard:has(#c2) .chart{height:240px;padding:6px 16px 8px}
   .plcard:has(#c1) .piewrap .chart,.plcard .piewrap .chart:has(#c1){height:210px}
 }
+
+/* P&L charts: less empty space above the legend */
+.plcard .chart.tall,.plcard:has(#plC2) .chart{padding-top:2px}
 </style>
 <style>
 :root{
@@ -2163,8 +2166,8 @@ function renderPL(){
   const cs=getComputedStyle(document.documentElement);
   Chart.defaults.color=cs.getPropertyValue('--muted').trim(); Chart.defaults.borderColor=cs.getPropertyValue('--line').trim();
   const lblM=v=>{ const m=v/1e6; return (Number.isInteger(m)?fmt(m,0):fmt(m,1))+'M'; }, nw=innerWidth<560, base={responsive:true,maintainAspectRatio:false};
-  const xs={ticks:{maxRotation:(nw&&ms.length>5)||ms.length>14?60:0,autoSkip:true}};
   const axT=t=>({display:true,text:t,color:cs.getPropertyValue('--muted').trim(),font:{size:nw?11:12.5,weight:'600'},padding:6});
+  const xs={title:axT('Month'),ticks:{maxRotation:(nw&&ms.length>5)||ms.length>14?60:0,autoSkip:true}};
   /* ---- upgraded P&L charts: gradient bars, value labels, best-month highlight + badge, margin pills ---- */
   const dark=matchMedia('(prefers-color-scheme:dark)').matches, ink=cs.getPropertyValue('--ink').trim(), surf=cs.getPropertyValue('--surface').trim();
   Chart.defaults.font.family=cs.getPropertyValue('--font');
@@ -2192,7 +2195,7 @@ function renderPL(){
   const bR={borderRadius:{topLeft:8,topRight:8},borderSkipped:false,maxBarThickness:nw?34:64};
   const bs=bestSales=>bestSales, bi1=best(rvA), bi2=best(gpA), bi3=best(rvA);
   const tipBase={backgroundColor:'#16231c',titleColor:'#fff',bodyColor:'#e7eee9',padding:12,cornerRadius:10,boxPadding:5,titleFont:{size:14,weight:'700'}};
-  const lay={padding:{top:ms.length>1?38:20,right:4}};
+  const lay={padding:{top:nw?(ms.length>1?30:12):6,right:4}};
   mk('plC2',{data:{labels:ms,datasets:[
     {type:'bar',label:'Sales',data:rvA,...bR,backgroundColor:pick(bi1,'#5e97cf',grad('#b5d4f0','#8fbbe3'))},
     {type:'bar',label:'COGS',data:cgA,...bR,backgroundColor:pick(bi1,'#e59a62',grad('#fad9bb','#f2bb8f'))}]},
@@ -2208,7 +2211,7 @@ function renderPL(){
     {type:'bar',label:'Revenue',data:rvA,...bR,backgroundColor:pick(bi3,'#5e97cf',grad('#b5d4f0','#8fbbe3')),yAxisID:'y',order:2},
     {type:'line',label:'Gross Profit',data:gpA,borderColor:GPc,backgroundColor:GPc,borderWidth:3.5,...pt,pointBorderColor:GPc,yAxisID:'y1',tension:.4,order:1}]},
     plugins:[hiBand(bi3),barVals(mm,true),pills(1,mm,22,{bg:dark?'#16302a':'#e8f6ee',bd:dark?'#3f7a62':'#bfe3ce',tx:dark?'#d6f3e3':'#2f7a52'})],
-    options:{...base,layout:{padding:{top:16,right:4}},scales:{x:xs,y:{beginAtZero:true,title:axT('Revenue (BDT million)'),ticks:{callback:lblM}},y1:{position:'right',beginAtZero:true,suggestedMax:gpMax*1.35,title:axT('Gross Profit (BDT million)'),grid:{drawOnChartArea:false},ticks:{callback:lblM}}},plugins:{legend:{display:true,position:'top',labels:{usePointStyle:true,boxWidth:10}},tooltip:{...tipBase,callbacks:{label:c=>' '+c.dataset.label+': '+mm(c.parsed.y),afterBody:its=>{ const i=its[0].dataIndex; return rvA[i]?'GP Margin: '+fmt(mgA[i],2)+'%':''; }}}}}});
+    options:{...base,layout:{padding:{top:4,right:4}},scales:{x:xs,y:{beginAtZero:true,title:axT('Revenue (BDT million)'),ticks:{callback:lblM}},y1:{position:'right',beginAtZero:true,suggestedMax:gpMax*1.35,title:axT('Gross Profit (BDT million)'),grid:{drawOnChartArea:false},ticks:{callback:lblM}}},plugins:{legend:{display:true,position:'top',labels:{usePointStyle:true,boxWidth:10}},tooltip:{...tipBase,callbacks:{label:c=>' '+c.dataset.label+': '+mm(c.parsed.y),afterBody:its=>{ const i=its[0].dataIndex; return rvA[i]?'GP Margin: '+fmt(mgA[i],2)+'%':''; }}}}}});
   { const tR=rvA.reduce((s,v)=>s+v,0), tG=gpA.reduce((s,v)=>s+v,0), el=$('plKp');
     if(el) el.innerHTML=`<div class="plk"><i>${ic('cash')}</i><div><div class="l">Total Revenue <small>(BDT)</small></div><div class="v">${mm(tR)}</div></div></div>`
       +`<div class="plk"><i>${ic('bars')}</i><div><div class="l">Total Gross Profit <small>(BDT)</small></div><div class="v">${mm(tG)}</div></div></div>`
