@@ -1005,6 +1005,12 @@ button,.putog button,.gran button,.maintabs button{touch-action:manipulation;-we
 @media (max-height:500px) and (orientation:landscape){
   .plcard .chart,#dash .plcard .chart.tall,.ctotbar+.chart.tall,#rtG .chart.tall,#puG5 .chart.tall,.chart.tall{height:300px}
 }
+
+/* tooltip box used by the pie charts (HTML, so it is never clipped by the canvas) */
+#chartTip{position:fixed;z-index:5000;left:0;top:0;opacity:0;pointer-events:none;background:rgba(22,35,28,.95);color:#fff;padding:9px 13px;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.28);font-size:13px;line-height:1.5;max-width:min(340px,calc(100vw - 16px));transition:opacity .08s;font-variant-numeric:tabular-nums}
+#chartTip .tt{display:flex;align-items:center;gap:8px;font-size:13.5px}
+#chartTip .tt i{width:11px;height:11px;border-radius:3px;flex:none;border:1px solid rgba(255,255,255,.7)}
+#chartTip .tl{padding-left:19px;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -1549,6 +1555,17 @@ const PROD_COLORS=[   /* order matters: most specific names first. Every product
 /* Top customers / suppliers: 10 distinct colours (none close to the green header), grey for "Others" */
 const RANK_PAL=['#2563EB','#F59E0B','#7C3AED','#E11D48','#0D9488','#EA580C','#0EA5E9','#C026D3','#92400E','#1E3A8A'], RANK_OTH='#9AA5B1';
 /* "BDT 1,019,722,865 · 85.8%": the figure and the % are drawn in two different colours */
+/* Tooltip drawn as a normal HTML box over the page (not inside the chart canvas), so a long text is never cut off */
+function extTip(c){
+  const el=document.getElementById('chartTip')||(()=>{ const d=document.createElement('div'); d.id='chartTip'; document.body.appendChild(d); return d; })(), t=c.tooltip;
+  if(!t||t.opacity===0){ el.style.opacity='0'; return; }
+  const sw=t.labelColors&&t.labelColors[0], title=(t.title||[]).join(' '), lines=(t.body||[]).flatMap(b=>b.lines);
+  el.innerHTML='<div class="tt">'+(sw?`<i style="background:${sw.backgroundColor}"></i>`:'')+`<b>${esc(title)}</b></div>`+lines.map(l=>`<div class="tl">${esc(l)}</div>`).join('');
+  const r=c.chart.canvas.getBoundingClientRect(); el.style.opacity='1';
+  let x=r.left+t.caretX+16, y=r.top+t.caretY+16; const w=el.offsetWidth, h=el.offsetHeight;
+  if(x+w>innerWidth-8) x=Math.max(8,r.left+t.caretX-w-16); if(y+h>innerHeight-8) y=Math.max(8,innerHeight-h-8);
+  el.style.left=x+'px'; el.style.top=y+'px';
+}
 function figPct(ctx,x,y,fig,pct,o){
   const dk=matchMedia('(prefers-color-scheme: dark)').matches, f0=ctx.font, fP=f0.replace(/^\d+\s/,'800 ');
   const wF=ctx.measureText(fig).width, wS=ctx.measureText(' · ').width; ctx.font=fP; const wP=ctx.measureText(pct).width; ctx.font=f0;
@@ -1629,7 +1646,7 @@ function renderCharts(){
   const colors=byItem.map((x,i)=>colorFor(x.k,i)), pOf=nm=>colorFor(nm,Math.max(0,byItem.findIndex(x=>x.k===nm))), totSales=byItem.reduce((a,x)=>a+x.sales,0)||1;
   const pieIn={id:'pieIn',afterDatasetsDraw(ch){ drawPieLabels(ch,colors); }};
   mk('c1',{type:'pie',plugins:[pieIn],data:{labels:byItem.map(x=>x.k),datasets:[{data:byItem.map(x=>x.sales),backgroundColor:colors,borderColor:surf,borderWidth:3,hoverOffset:6}]},
-    options:{...base,layout:{padding:10},plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>` ${c.label}: BDT ${fmt(c.raw)} (${fmt(c.raw/totSales*100,2)}%)`}}}}});
+    options:{...base,layout:{padding:10},plugins:{legend:{display:false},tooltip:{enabled:false,external:extTip,callbacks:{label:c=>['BDT '+fmt(c.raw),fmt(c.raw/totSales*100,2)+'% of total sales']}}}}});
   const totalSales=sum(VIEW,'sales'), cr=v=>fmt(v/1e7,2)+' Cr';
   $('c1leg').innerHTML=(byItem.length?'<li class="hd"><span></span><span>Product</span><span class="r">Sales (BDT)</span><span class="r">Share</span></li>':'')
     +byItem.map((x,i)=>{const pc=x.sales/totSales*100;
@@ -2503,7 +2520,7 @@ function renderPurch(nrows){
   const pieCol=items.map(x=>colOf(x.k)), crv=v=>hasA?crO(v):mtf(v)+' MT';
   const pieInP={id:'puPieP',afterDatasetsDraw(ch){ drawPieLabels(ch,pieCol); }};
   mk('puC1',{type:'pie',plugins:[pieInP],data:{labels:items.map(x=>x.k),datasets:[{data:items.map(x=>x[key]),backgroundColor:pieCol,borderColor:surf,borderWidth:3,hoverOffset:6}]},
-    options:{...base,layout:{padding:10},plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>` ${c.label}: ${hasA?'BDT '+fmt(c.raw):fmt(c.raw,2)+' MT'} (${fmt(c.raw/tot1*100,2)}%)`}}}}});
+    options:{...base,layout:{padding:10},plugins:{legend:{display:false},tooltip:{enabled:false,external:extTip,callbacks:{label:c=>[hasA?'BDT '+fmt(c.raw):fmt(c.raw,2)+' MT',fmt(c.raw/tot1*100,2)+(hasA?'% of total purchase value':'% of total purchase')]}}}}});
   $('puC1leg').innerHTML='<li class="hd"><span></span><span>Product</span><span class="r">'+(hasA?'Purchase (BDT)':'Quantity (MT)')+'</span><span class="r">Share</span></li>'
     +items.map((x,i)=>{ const pc=x[key]/tot1*100; return `<li title="${esc(x.k)}"><i style="background:${pieCol[i]}"></i><span class="nm">${esc(x.k)}</span><span class="vl r">${crv(x[key])}</span><b class="r">${pc>0&&pc<0.1?'&lt;0.1':fmt(pc,1)}%</b></li>`; }).join('')
     +`<li class="tot"><span></span><span class="nm">Total</span><span class="vl r">${crv(tot1)}</span><b class="r">100%</b></li>`;
