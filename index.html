@@ -1011,6 +1011,7 @@ button,.putog button,.gran button,.maintabs button{touch-action:manipulation;-we
 #chartTip .tt{display:flex;align-items:center;gap:8px;font-size:13.5px}
 #chartTip .tt i{width:11px;height:11px;border-radius:3px;flex:none;border:1px solid rgba(255,255,255,.7)}
 #chartTip .tl{padding-left:19px;white-space:nowrap}
+#chartTip .tf{margin-top:6px;padding-top:6px;border-top:1px solid rgba(255,255,255,.25);font-weight:600;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -1559,8 +1560,8 @@ const RANK_PAL=['#2563EB','#F59E0B','#7C3AED','#E11D48','#0D9488','#EA580C','#0E
 function extTip(c){
   const el=document.getElementById('chartTip')||(()=>{ const d=document.createElement('div'); d.id='chartTip'; document.body.appendChild(d); return d; })(), t=c.tooltip;
   if(!t||t.opacity===0){ el.style.opacity='0'; return; }
-  const sw=t.labelColors&&t.labelColors[0], title=(t.title||[]).join(' '), lines=(t.body||[]).flatMap(b=>b.lines);
-  el.innerHTML='<div class="tt">'+(sw?`<i style="background:${sw.backgroundColor}"></i>`:'')+`<b>${esc(title)}</b></div>`+lines.map(l=>`<div class="tl">${esc(l)}</div>`).join('');
+  const sw=t.labelColors&&t.labelColors[0], title=(t.title||[]).join(' '), lines=(t.body||[]).flatMap(b=>b.lines), foot=(t.footer||[]).filter(Boolean);
+  el.innerHTML='<div class="tt">'+(sw?`<i style="background:${sw.backgroundColor}"></i>`:'')+`<b>${esc(title)}</b></div>`+lines.map(l=>`<div class="tl">${esc(l)}</div>`).join('')+(foot.length?'<div class="tf">'+foot.map(l=>`<div>${esc(l)}</div>`).join('')+'</div>':'');
   const r=c.chart.canvas.getBoundingClientRect(); el.style.opacity='1';
   let x=r.left+t.caretX+16, y=r.top+t.caretY+16; const w=el.offsetWidth, h=el.offsetHeight;
   if(x+w>innerWidth-8) x=Math.max(8,r.left+t.caretX-w-16); if(y+h>innerHeight-8) y=Math.max(8,innerHeight-h-8);
@@ -1719,7 +1720,7 @@ function renderCharts(){
       const figs=rk.map(c=>fmt(c.s)), pcs=rk.map(c=>pc1(c.s,totS)), cpS=colsPad(mctx,figs,pcs,'BDT'), padS=cpS.pad;
       const lbl={id:'custLbl',afterDatasetsDraw(ch){ const ctx=ch.ctx; ctx.save(); ctx.font=pf; drawCols(ctx,ch.chartArea.right,cpS,ch.getDatasetMeta(0).data.map((el,i)=>({y:el.y,fig:figs[i],pct:pcs[i]}))); ctx.restore(); }};
       mk('c4',{type:'bar',plugins:[pill,lbl],data:{labels:rk.map(x=>x.k),datasets:[{label:'Sales value',data:rk.map(x=>x.s),backgroundColor:dots}]},
-        options:{...base,indexAxis:'y',layout:{padding:{right:padS}},plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' '+money(c.raw)+' ('+pc1(c.raw,totS)+' of total sales)'}}},
+        options:{...base,indexAxis:'y',layout:{padding:{right:padS}},plugins:{legend:{display:false},tooltip:{enabled:false,external:extTip,callbacks:{label:c=>['BDT '+fmt(c.raw),pc1(c.raw,totS)+' of total sales value']}}},
           scales:{y:{title:axT('Customer'),ticks:{display:false},afterFit(sc){ sc.width=pillW+36; }},
                   x:{title:axT('Sales Value (BDT)'),ticks:{maxTicksLimit:6,callback:v=>v>=1e7?fmt(v/1e7,Number.isInteger(v/1e7)?0:1)+' Cr':v>=1e5?fmt(v/1e5,Number.isInteger(v/1e5)?0:1)+' L':v}}}}});
     } else {
@@ -1731,8 +1732,8 @@ function renderCharts(){
         ctx.font=pf; drawCols(ctx,ch.chartArea.right,cpW,ch.getDatasetMeta(0).data.map((el,i)=>({y:el.y,fig:rk[i].w?figsW[i]:null,pct:pcsW[i]}))); ctx.restore(); }};
       mk('c4',{type:'bar',plugins:[pill,wl],data:{labels:rk.map(x=>x.k),datasets:prods.map(p=>({label:p,data:rk.map(c=>+mtOf(c,p).toFixed(2)),backgroundColor:pOf(p),stack:'w'}))},
         options:{...base,indexAxis:'y',layout:{padding:{right:padW}},plugins:{legend:{display:true,position:'bottom',labels:{usePointStyle:true,boxWidth:9,boxHeight:9,color:ink,font:{size:narrow?10.5:12,weight:'600'}}},
-            tooltip:{callbacks:{label:c=>{ const cu=rk[c.dataIndex]; return ' '+c.dataset.label+': '+fmt(c.raw,2)+' MT ('+pc1(c.raw,cu.w)+' of this customer)'; },
-              footer:its=>{ const cu=rk[its[0].dataIndex]; return 'Customer total: '+fmt(cu.w,2)+' MT ('+pc1(cu.w,totW)+' of total supply)'; }}}},
+            tooltip:{enabled:false,external:extTip,callbacks:{label:c=>{ const cu=rk[c.dataIndex]; return [c.dataset.label+': '+fmt(c.raw,2)+' MT',pc1(c.raw,cu.w)+' of this customer']; },
+              footer:its=>{ const cu=rk[its[0].dataIndex]; return ['Customer total: '+fmt(cu.w,2)+' MT',pc1(cu.w,totW)+' of total sales MT']; }}}},
           scales:{y:{stacked:true,title:axT('Customer'),ticks:{display:false},afterFit(sc){ sc.width=pillW+36; }},
                   x:{stacked:true,title:axT('Supply Weight (MT)'),ticks:{maxTicksLimit:6,callback:v=>fmt(v,0)}}}}});
     }
@@ -2562,7 +2563,7 @@ function renderPurch(nrows){
       const figs=rk.map(c=>fmt(c.amt)), pcs=rk.map(c=>pc1(c.amt,ta)), cpS=colsPad(mctx,figs,pcs,'BDT'), padS=cpS.pad;
       const lbl={id:'supLbl',afterDatasetsDraw(ch){ const ctx=ch.ctx; ctx.save(); ctx.font=pfS; drawCols(ctx,ch.chartArea.right,cpS,ch.getDatasetMeta(0).data.map((el,i)=>({y:el.y,fig:figs[i],pct:pcs[i]}))); ctx.restore(); }};
       mk('puC4',{type:'bar',plugins:[pill,lbl],data:{labels:rk.map(x=>x.k),datasets:[{label:'Purchase value',data:rk.map(x=>x.amt),backgroundColor:dots}]},
-        options:{...base,indexAxis:'y',layout:{padding:{right:padS}},plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' '+money(c.raw)+' ('+pc1(c.raw,ta)+' of total purchase)'}}},
+        options:{...base,indexAxis:'y',layout:{padding:{right:padS}},plugins:{legend:{display:false},tooltip:{enabled:false,external:extTip,callbacks:{label:c=>['BDT '+fmt(c.raw),pc1(c.raw,ta)+' of total purchase value']}}},
           scales:{y:{title:ax('Supplier'),ticks:{display:false},afterFit(sc){ sc.width=pillW+36; }},
                   x:{title:ax('Purchase Value (BDT)'),ticks:{maxTicksLimit:6,callback:v=>v>=1e7?fmt(v/1e7,Number.isInteger(v/1e7)?0:1)+' Cr':v>=1e5?fmt(v/1e5,Number.isInteger(v/1e5)?0:1)+' L':v}}}}});
     } else {
@@ -2574,8 +2575,8 @@ function renderPurch(nrows){
         ctx.font=pfS; drawCols(ctx,ch.chartArea.right,cpW,ch.getDatasetMeta(0).data.map((el,i)=>({y:el.y,fig:rk[i].qty?figsW[i]:null,pct:pcsW[i]}))); ctx.restore(); }};
       mk('puC4',{type:'bar',plugins:[pill,wl],data:{labels:rk.map(x=>x.k),datasets:prods.map(p=>({label:p,data:rk.map(c=>+mtOf(c,p).toFixed(2)),backgroundColor:colOf(p),stack:'w'}))},
         options:{...base,indexAxis:'y',layout:{padding:{right:padW}},plugins:{legend:{display:true,position:'bottom',labels:{usePointStyle:true,boxWidth:9,boxHeight:9,color:ink,font:{size:nw?10.5:12,weight:'600'}}},
-            tooltip:{callbacks:{label:c=>{ const cu=rk[c.dataIndex]; return ' '+c.dataset.label+': '+fmt(c.raw,2)+' MT ('+pc1(c.raw,cu.qty)+' of this supplier)'; },
-              footer:its=>{ const cu=rk[its[0].dataIndex]; return 'Supplier total: '+fmt(cu.qty,2)+' MT ('+pc1(cu.qty,totM)+' of total purchase)'; }}}},
+            tooltip:{enabled:false,external:extTip,callbacks:{label:c=>{ const cu=rk[c.dataIndex]; return [c.dataset.label+': '+fmt(c.raw,2)+' MT',pc1(c.raw,cu.qty)+' of this supplier']; },
+              footer:its=>{ const cu=rk[its[0].dataIndex]; return ['Supplier total: '+fmt(cu.qty,2)+' MT',pc1(cu.qty,totM)+' of total purchase MT']; }}}},
           scales:{y:{stacked:true,title:ax('Supplier'),ticks:{display:false},afterFit(sc){ sc.width=pillW+36; }},
                   x:{stacked:true,title:ax('Purchase Weight (MT)'),ticks:{maxTicksLimit:6,callback:v=>fmt(v,0)}}}}});
     }
