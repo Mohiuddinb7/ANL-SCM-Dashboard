@@ -1646,7 +1646,7 @@ function renderCharts(){
   const colors=byItem.map((x,i)=>colorFor(x.k,i)), pOf=nm=>colorFor(nm,Math.max(0,byItem.findIndex(x=>x.k===nm))), totSales=byItem.reduce((a,x)=>a+x.sales,0)||1;
   const pieIn={id:'pieIn',afterDatasetsDraw(ch){ drawPieLabels(ch,colors); }};
   mk('c1',{type:'pie',plugins:[pieIn],data:{labels:byItem.map(x=>x.k),datasets:[{data:byItem.map(x=>x.sales),backgroundColor:colors,borderColor:surf,borderWidth:3,hoverOffset:6}]},
-    options:{...base,layout:{padding:10},plugins:{legend:{display:false},tooltip:{enabled:false,external:extTip,callbacks:{label:c=>['BDT '+fmt(c.raw),fmt(c.raw/totSales*100,2)+'% of total sales']}}}}});
+    options:{...base,layout:{padding:10},plugins:{legend:{display:false},tooltip:{enabled:false,external:extTip,callbacks:{label:c=>['BDT '+fmt(c.raw),fmt(c.raw/totSales*100,2)+'% of total sales value']}}}}});
   const totalSales=sum(VIEW,'sales'), cr=v=>fmt(v/1e7,2)+' Cr';
   $('c1leg').innerHTML=(byItem.length?'<li class="hd"><span></span><span>Product</span><span class="r">Sales (BDT)</span><span class="r">Share</span></li>':'')
     +byItem.map((x,i)=>{const pc=x.sales/totSales*100;
@@ -1658,7 +1658,7 @@ function renderCharts(){
   const wrapLbl=t=>{ const out=[],max=nw?10:14; let l=''; String(t).split(' ').forEach(w=>{ if(l&&(l+' '+w).length>max){ out.push(l); l=w; } else l=(l+' '+w).trim(); }); if(l) out.push(l); return out; };
   mk('c2',{type:'bar',plugins:[labels('bar')],data:{labels:byItem.map(x=>x.k),datasets:[
       {label:'Supply (MT)',data:byItem.map(x=>+x.sw.toFixed(2)),backgroundColor:colors,maxBarThickness:90}]},
-    options:{...base,layout:{padding:{top:22}},plugins:{legend:{display:false}},
+    options:{...base,layout:{padding:{top:22}},plugins:{legend:{display:false},tooltip:{enabled:false,external:extTip,callbacks:{label:c=>[fmt(c.raw,2)+' MT',fmt(c.raw/(byItem.reduce((t,x)=>t+x.sw,0)||1)*100,2)+'% of total sales MT']}}},
       scales:{x:{title:ax2('Product'),ticks:{minRotation:0,maxRotation:0,autoSkip:false,callback(v){return wrapLbl(this.getLabelForValue(v));}}},
               y:{title:ax2('Metric Ton (MT)')}}}});
 
@@ -2520,7 +2520,7 @@ function renderPurch(nrows){
   const pieCol=items.map(x=>colOf(x.k)), crv=v=>hasA?crO(v):mtf(v)+' MT';
   const pieInP={id:'puPieP',afterDatasetsDraw(ch){ drawPieLabels(ch,pieCol); }};
   mk('puC1',{type:'pie',plugins:[pieInP],data:{labels:items.map(x=>x.k),datasets:[{data:items.map(x=>x[key]),backgroundColor:pieCol,borderColor:surf,borderWidth:3,hoverOffset:6}]},
-    options:{...base,layout:{padding:10},plugins:{legend:{display:false},tooltip:{enabled:false,external:extTip,callbacks:{label:c=>[hasA?'BDT '+fmt(c.raw):fmt(c.raw,2)+' MT',fmt(c.raw/tot1*100,2)+(hasA?'% of total purchase value':'% of total purchase')]}}}}});
+    options:{...base,layout:{padding:10},plugins:{legend:{display:false},tooltip:{enabled:false,external:extTip,callbacks:{label:c=>[hasA?'BDT '+fmt(c.raw):fmt(c.raw,2)+' MT',fmt(c.raw/tot1*100,2)+(hasA?'% of total purchase value':'% of total purchase MT')]}}}}});
   $('puC1leg').innerHTML='<li class="hd"><span></span><span>Product</span><span class="r">'+(hasA?'Purchase (BDT)':'Quantity (MT)')+'</span><span class="r">Share</span></li>'
     +items.map((x,i)=>{ const pc=x[key]/tot1*100; return `<li title="${esc(x.k)}"><i style="background:${pieCol[i]}"></i><span class="nm">${esc(x.k)}</span><span class="vl r">${crv(x[key])}</span><b class="r">${pc>0&&pc<0.1?'&lt;0.1':fmt(pc,1)}%</b></li>`; }).join('')
     +`<li class="tot"><span></span><span class="nm">Total</span><span class="vl r">${crv(tot1)}</span><b class="r">100%</b></li>`;
@@ -2529,7 +2529,7 @@ function renderPurch(nrows){
   $('puQc').classList.toggle('hidden',!hasQ);
   const bq=[...items].sort((a,b)=>b.qty-a.qty);
   if(hasQ) mk('puC2',{type:'bar',plugins:[barLbl],data:{labels:bq.map(x=>x.k),datasets:[{label:'Purchase (MT)',data:bq.map(x=>+x.qty.toFixed(2)),backgroundColor:bq.map(x=>colOf(x.k)),maxBarThickness:90}]},
-    options:{...base,layout:{padding:{top:22}},plugins:{legend:{display:false}},
+    options:{...base,layout:{padding:{top:22}},plugins:{legend:{display:false},tooltip:{enabled:false,external:extTip,callbacks:{label:c=>[fmt(c.raw,2)+' MT',fmt(c.raw/(bq.reduce((t,x)=>t+x.qty,0)||1)*100,2)+'% of total purchase MT']}}},
       scales:{x:{title:ax('Product'),ticks:{minRotation:0,maxRotation:0,autoSkip:false,callback(v){return wrapLbl(this.getLabelForValue(v));}}},y:{title:ax('Metric Ton (MT)')}}}});
   /* suppliers: top 9 + Others, each with its own colour key, and a Top Supplier card */
   const supAll=[...group(R.filter(d=>d.party),d=>d.party)].map(([k,v])=>({k,amt:sum(v,'amt'),qty:sum(v,'qty')/U})).sort((a,b)=>hasA?b.amt-a.amt:b.qty-a.qty);
