@@ -1681,11 +1681,16 @@ function renderCharts(){
   const narrow=innerWidth<560, rot=n<=(narrow?5:8)?0:n<=(narrow?12:24)?45:90;
   const axT=t=>({display:true,text:t,color:cs.getPropertyValue('--muted').trim(),font:{size:narrow?11:12.5,weight:'600'},padding:6});
   const sGrp=byItem.map(x=>({k:x.k,col:colorFor(x.k,0),data:groups.map(g=>{ const r=g[1].filter(d=>d.item===x.k); return c3v?+sum(r,'sales').toFixed(0):+(sum(r,'sw')/1000).toFixed(2); })}));
-  const showTot=n<=24&&rot<90, totFmt=v=>c3v?(v>=1e7?fmt(v/1e7,2)+' Cr':v>=1e5?fmt(v/1e5,1)+' L':fmt(v,0)):(v>=1000?fmt(v/1000,1)+'K':fmt(v,1));
-  const totLbl3={id:'c3Tot',afterDatasetsDraw(ch){ if(!showTot) return; const c=ch.ctx, ys=ch.scales.y; c.save(); c.font='700 '+(narrow?10.5:12.5)+'px '+Chart.defaults.font.family; c.fillStyle=ink; c.textAlign='center'; c.textBaseline='bottom';
-    ch.getDatasetMeta(0).data.forEach((el,i)=>{ if(vals[i]) c.fillText(totFmt(vals[i]),el.x,ys.getPixelForValue(vals[i])-5); }); c.restore(); }};
+  const showTot=n<=70, totFmt=v=>c3v?(v>=1e7?fmt(v/1e7,2)+' Cr':v>=1e5?fmt(v/1e5,1)+' L':fmt(v,0)):(v>=1000?fmt(v/1000,1)+'K':fmt(v,1));
+  /* the total of every bar is always written above it; when the bars are too narrow for flat text (e.g. a whole month of days) the figure is turned upright */
+  const tFont='700 '+(n>24?11:narrow?10.5:12.5)+'px '+Chart.defaults.font.family, c3ctx=$('c3').getContext('2d'); c3ctx.font=tFont;
+  const tW=Math.max(0,...vals.map(v=>c3ctx.measureText(totFmt(v)).width)), slotEst=(($('c3').parentNode.clientWidth||900)-80)/Math.max(1,n), tUp=showTot&&tW+8>slotEst;
+  const totLbl3={id:'c3Tot',afterDatasetsDraw(ch){ if(!showTot) return; const c=ch.ctx, ys=ch.scales.y; c.save(); c.font=tFont; c.fillStyle=ink;
+    ch.getDatasetMeta(0).data.forEach((el,i)=>{ if(!vals[i]) return; const t=totFmt(vals[i]), y=ys.getPixelForValue(vals[i])-5;
+      if(tUp){ c.save(); c.translate(el.x,y); c.rotate(-Math.PI/2); c.textAlign='left'; c.textBaseline='middle'; c.fillText(t,0,0); c.restore(); }
+      else { c.textAlign='center'; c.textBaseline='bottom'; c.fillText(t,el.x,y); } }); c.restore(); }};
   mk('c3',{type:'bar',plugins:[totLbl3],data:{labels:groups.map(g=>labelOf(g[0])),datasets:sGrp.map(x=>({label:x.k,data:x.data,backgroundColor:x.col,maxBarThickness:72}))},
-    options:{...base,layout:{padding:{top:22}},
+    options:{...base,layout:{padding:{top:tUp?Math.ceil(tW)+14:22}},
       plugins:{legend:{display:true,position:'bottom',labels:{boxWidth:12,boxHeight:12,padding:16}},tooltip:{callbacks:{label:c=>' '+c.dataset.label+': '+(c3v?money(c.raw):fmt(c.raw,2)+' MT'),afterBody:its=>'Total: '+(c3v?money(vals[its[0].dataIndex]):fmt(vals[its[0].dataIndex],2)+' MT')+' · '+groups[its[0].dataIndex][1].length+' deliveries'}}},
       scales:{x:{stacked:true,title:axT({day:'Date',week:'Week',month:'Month'}[eff]),grid:{display:false},ticks:{minRotation:rot,maxRotation:rot,autoSkip:true,maxTicksLimit:rot===90?40:24,font:{size:n>24?10:narrow?10.5:12}}},
               y:{stacked:true,title:axT(c3v?'Sales Value (BDT)':'Metric Ton (MT)'),grid:{color:dark?'#2a3830':'#CBD5E1'},ticks:{callback:v=>c3v?(v>=1e7?fmt(v/1e7,Number.isInteger(v/1e7)?0:1)+' Cr':v>=1e5?fmt(v/1e5,Number.isInteger(v/1e5)?0:1)+' L':v):fmt(v,0)}}}}});
