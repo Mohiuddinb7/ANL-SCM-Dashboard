@@ -1686,13 +1686,13 @@ function renderCharts(){
   const tFont='700 '+(n>24?11:narrow?10.5:12.5)+'px '+Chart.defaults.font.family, c3ctx=$('c3').getContext('2d'); c3ctx.font=tFont;
   const tW=Math.max(0,...vals.map(v=>c3ctx.measureText(totFmt(v)).width)), slotEst=(($('c3').parentNode.clientWidth||900)-80)/Math.max(1,n), tUp=showTot&&tW+8>slotEst;
   /* total curve over the stacked bars, with each total in a small pill above its point (upright when bars are narrow) */
-  const tCol=dark?'#ff4fa3':'#d6006d', many=n>24;
+  const tCol=dark?'#7fd1a0':'#4fae7b', many=n>24;
   const totLbl3={id:'c3Tot',afterDatasetsDraw(ch){ if(!showTot) return; const c=ch.ctx, m=ch.getDatasetMeta(ch.data.datasets.length-1); c.save(); c.font=tFont; c.textBaseline='middle'; c.textAlign='center';
     m.data.forEach((el,i)=>{ if(!vals[i]) return; const t=totFmt(vals[i]), w=c.measureText(t).width+12, h=19;
       c.save(); c.translate(el.x,el.y-(tUp?w/2:h/2)-9); if(tUp) c.rotate(-Math.PI/2);
       c.beginPath(); c.roundRect?c.roundRect(-w/2,-h/2,w,h,6):c.rect(-w/2,-h/2,w,h);
-      c.fillStyle=tCol; c.fill(); c.lineWidth=1.5; c.strokeStyle='#fff'; c.stroke();
-      c.fillStyle=dark?'#2a0014':'#fff'; c.fillText(t,0,1); c.restore(); }); c.restore(); }};
+      c.fillStyle=dark?'#16302a':'#e8f6ee'; c.fill(); c.lineWidth=1; c.strokeStyle=dark?'#3f7a62':'#bfe3ce'; c.stroke();
+      c.fillStyle=dark?'#d6f3e3':'#2f7a52'; c.fillText(t,0,1); c.restore(); }); c.restore(); }};
   const halo3={id:'c3Halo',beforeDatasetDraw(ch,a){ if(ch.data.datasets[a.index].type==='line'){ ch.ctx.save(); ch.ctx.shadowColor=surf; ch.ctx.shadowBlur=6; } },afterDatasetDraw(ch,a){ if(ch.data.datasets[a.index].type==='line') ch.ctx.restore(); }};
   mk('c3',{type:'bar',plugins:[halo3,totLbl3],data:{labels:groups.map(g=>labelOf(g[0])),datasets:[...sGrp.map(x=>({label:x.k,data:x.data,backgroundColor:x.col,maxBarThickness:72,stack:'bars',order:2})),
       {type:'line',label:'Total',data:vals.map(v=>+v.toFixed(2)),stack:'total',order:1,borderColor:tCol,backgroundColor:tCol,borderWidth:4,cubicInterpolationMode:'monotone',pointRadius:many?3:5,pointHoverRadius:7,pointBackgroundColor:'#fff',pointBorderColor:tCol,pointBorderWidth:many?2:3}]},
